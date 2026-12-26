@@ -1,6 +1,6 @@
 # STOP: this file gives away the whole story
 
-Working notes for whoever builds the next chapter. If you are playing the game, close it now.
+Working notes on the whole game, as built. If you are playing it, close this now.
 
 ## The idea under everything
 Ottoline Vole made a *true* map: what is on it is out there, and what is out there is on it. She stopped one mistake short of finishing. The story is about finishing things that are not perfect.
@@ -21,16 +21,19 @@ Ottoline Vole made a *true* map: what is on it is out there, and what is out the
    - Sting: Draft rubs Hattie's name off her pigeonhole.
 
 3. **The first draft.** Nobody in Margin knows Hattie, and she has lost her colour. Mrs Frank wants three references.
-   - Mr Crumb: ask for "a small brown one". Hair like a cottage loaf. Pip: do the hopscotch. The scarf flies out behind. Mrs Frank: the clock has stopped at five to nine; go out and come in again. Glasses, round, always slipping.
-   - The dead letter "To whoever finds this" can only be claimed by somebody who is nobody. It is from Ottoline and says how to fold the map to the rough sheet, where she tried things out and crossed them out.
-   - Rough sheet: SNOW less N is a SOW (she was lying across a door). SMUG lake with the N for its M is SNUG, and will let you see yourself. The door is THIN; less T and H it is IN.
+   - Mr Crumb: ask for "a small brown one". Hair like a cottage loaf. Pip: do the hopscotch. The scarf flies out behind. Mrs Frank: Hattie is only Hattie when she is late, and the clock has stuck at a minute to nine. Pip hits the bell with a conker, it strikes, and Hattie can come in late. Glasses, round, always slipping.
+   - The dead letter "To whoever finds this" can only be claimed by somebody who is nobody in particular. It is from Ottoline, and says that every map has a back. Turn it over: the rough sheet, where she tried things out and crossed them out.
+   - Rough sheet: SNOW less N is a SOW (she is lying across a door). SMUG lake with the N for its M is SNUG, and so warm that she moves into it. The door is THIN; less T and H it is IN.
    - Studio: Draft. Quibble is every crossing-out; there is an inkwell labelled "Crossings-out. *Keep.*" Draft wipes one off the wall and he shrinks. Hattie draws herself, crooked, and leaves it crooked. Everybody remembers her. Draft goes to the middle to finish the job. The blank comes down the steps.
 
-4. **Signed.** Everybody left is in the sorting room.
-   - Mrs Frank sends the hat: *O. Vole, the Middle. Get a signature.* Pip lends her best conker.
-   - ROUGH with T and H is THROUGH.
-   - The middle: throw the conker into the blank and somebody says "Ow". DRAFT lends the D and becomes a RAFT. Ottoline has sat there for eleven years because signing the map would use up the last of the ink, which is Quibble.
-   - END with the smug lake's M is MEND. Then it has to be signed. VOLE, spelled right, would be the end of him. Hattie writes LOVE. Nobody that pedantic can leave it alone: the crossing-out is big enough to be a cat.
+4. **Signed.** A quarter to ten. Everybody left is in the sorting room, and Mrs Frank has given them numbers.
+   - Mrs Frank gives Hattie the hat off the hook: *O. Vole, the Middle. Get a signature.* Pip lends the forty-sixer, Pip's best conker, if asked for something to throw.
+   - The last edge: the Legend, Something, the Sun, the Moon and the Sow are waiting there. ROUGH ground with a T is a TROUGH; with an H as well it is THROUGH.
+   - The blank: Draft is wiping. There is always a tea ring on it. Throw the conker in and somebody says "Ow". The only word left is DRAFT; less its D it is a RAFT. But it is the front of Draft's name, and nobody has ever given Draft anything. Draft is *an* O. Vole, and this is *a* middle, so the hat is delivered. Draft signs for it (crookedly) and lends the D.
+   - The middle: Ottoline, a deck chair and a teapot. She turned the page over on Draft because that was the one drawing she did *not* want to cross out. A map has to be signed or it comes undone, and the only ink left is Quibble. She has been sitting there not signing it for eleven years. "Not yet" was said to him.
+   - WORD with Draft's ruler-straight L is WORLD. Then END with the smug lake's M is MEND.
+   - Signing: four letters. VOLE is spelled right and would be the end of him, and Hattie will not. Any other wrong spelling makes him bigger, but it is not *true*. LOVE is. He cannot leave it alone, and crosses it out, and that is big enough to be a cat again, for good. A signed map that has been crossed out is signed and never finished.
+   - Home: Draft keeps the hat and works in Lost Property. Ottoline buys the whole sheet of stamps. The conker is a forty-sevener. Hattie hops all the way to nine with everybody looking, and there is one bit at the top that they have not *done*.
 
 ## Planted in chapter one, to be paid for later
 - Ottoline's hat is on the hook in the post office. Draft wears the same hat.
@@ -42,7 +45,7 @@ Ottoline Vole made a *true* map: what is on it is out there, and what is out the
 
 ## Planted later on
 - Chapter two: Quibble remarks that Vole is an anagram, and will not say what of. The pencil has been in her satchel all along. "It's only ink. It hasn't been *wrong* yet."
-- Chapter three: the M from SMUG, and the T and H from THIN, are still in the satchel at the end.
+- Chapter three: the M from SMUG, the T and H from THIN and the straight L are still in the satchel at the end.
 
 ## Rules of the map (keep to these)
 - Words are solid. Change the word and the thing changes.

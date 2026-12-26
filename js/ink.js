@@ -55,7 +55,10 @@ void main(){
 }`;
 
 const FRAG = `
-layout(location = 0) out vec4 oCol; layout(location = 1) out vec4 oInfo;
+layout(location = 0) out vec4 o_[2];
+#define oCol o_[0]
+#define oInfo o_[1]
+
 varying vec3 vW, vN, vV, vR, vRN, vCol; varying vec2 vFx; varying float vZ;
 uniform sampler2D uShadow; uniform mat4 uShadowM; uniform vec3 uSun, uPaper, uInk, uShade, uTint, uRim; uniform float uPx, uDpr, uFin, uHatch, uRest;
 ${FINISH}
@@ -119,7 +122,10 @@ S.mat = (o = {}) => {
 S.sky = (lo, hi, o = {}) => {
   const g = new T.SphereGeometry(90, 40, 24), m = new T.ShaderMaterial({ glslVersion: T.GLSL3, side: T.BackSide, depthWrite: false, uniforms: { ...U, lo: { value: C(lo) }, hi: { value: C(hi) }, uFin: { value: o.fin === undefined ? -1 : o.fin }, k: { value: o.lines === undefined ? 1 : o.lines }, far: { value: o.far || 34 } },
     vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }',
-    fragmentShader: `layout(location = 0) out vec4 oCol; layout(location = 1) out vec4 oInfo; varying vec3 vD; uniform vec3 lo, hi, uPaper, uInk; uniform float uFin, k, uDpr, far; ${FINISH}
+    fragmentShader: `layout(location = 0) out vec4 o_[2];
+#define oCol o_[0]
+#define oInfo o_[1]
+ varying vec3 vD; uniform vec3 lo, hi, uPaper, uInk; uniform float uFin, k, uDpr, far; ${FINISH}
     void main(){ vec3 d = normalize(vD); float t = d.y, n = texture2D(uNoise, vec2(atan(d.x, d.z) * .5, t * .8)).r;
       float f = uFin >= 0. ? uFin : finish(cameraPosition + d * far);
       vec3 c = mix(lo, hi, smoothstep(.0, .5, floor((t + (n - .5) * .08) * 11.) / 11.));

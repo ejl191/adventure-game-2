@@ -74,7 +74,7 @@ sets.studio = () => {
     const R = S.rng(5); for (let i = 0; i < 17; i++) { const x = -4.6 + (i % 6) * .93 + R() * .3, yy = .7 + Math.floor(i / 6) * .95 + R() * .3; if (x < -4.7 && yy < 2.9 || (x > -3.7 && x < -1.5 && yy > 2.9) || (x < -2.3 && yy < 1.3)) continue; strike(k, x, yy, -3.3, .5 + R() * .3, .2 + R() * .3, 1 + Math.floor(R() * 4), INK, .022); }
   }));
   /* and four that have not been got to *yet* */
-  H.scrib = [[2.4, 3.3, .8, .44, 3], [1.75, 3.9, .7, .3, 2], [3.4, 2.7, .7, .5, 1], [3.6, 3.75, .8, .3, 4]].map(([x, y, w, h, n], i) => { const m = kept('scrib' + i, 40 + i, k => strike(k, 0, 0, 0, w, h, n, INK, .028), { fin: 1 }); m.position.set(x, y, -3.24); m.visible = !S.is('wiped') || (i > 1 && !S.is('self')); g.add(m); return m; });
+  H.scrib = [[3.4, 2.7, .7, .5, 1], [3.6, 3.65, .8, .3, 4], [2.4, 3.3, .8, .44, 3], [1.75, 3.9, .7, .3, 2]].map(([x, y, w, h, n], i) => { const m = kept('scrib' + i, 40 + i, k => strike(k, 0, 0, 0, w, h, n, INK, .028), { fin: 1 }); m.position.set(x, y, -3.24); m.visible = !S.is('wiped') || (i > 1 && !S.is('self')); g.add(m); return m; });
   /* the jar */
   H.jar = kept('jar', 7, k => { k.lathe(0, 0, 0, [[0, 0], [.17, 0], [.19, .05], [.19, .2], [.1, .29], [.09, .36], [.12, .38], [.12, .41], [0, .41]], INK, { fx: 2 }); k.box(0, .055, .165, .26, .13, .05, '#fffaf0', { j: .003 }); for (let i = 0; i < 2; i++) k.box(0, .13 - i * .045, .195, .19 - i * .06, .012, .004, INK, { fx: 1, j: 0 }); }, { fin: 1 }); H.jar.position.set(-3.1, .96, -2.1); H.jar.scale.setScalar(1.25); g.add(H.jar);
   /* what she draws */

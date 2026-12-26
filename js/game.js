@@ -91,11 +91,11 @@ S.tapWorld = (x, y) => {
 let noN = 0;
 S.act = async (h, verb, item) => {
   const c = S.cur, hero = c.hero; if (S.busy) return; if (item) S.ui.hold(null); S.ui.bag(false); const at = S.hotAt(h);
-  c.pal = h.pal || null; if (h.stand !== null) { const st = typeof h.stand === 'function' ? h.stand() : h.stand || c.nav.near(at[0], at[2] + .9), far = Math.hypot(hero.pos.x - st[0], hero.pos.z - st[1]); if (!await S.walk(hero, st[0], st[1], far > 6)) return; if (S.busy || S.cur !== c) return; if (st.length > 2) hero.turn(st[2]); else hero.faceTo(at[0], at[2], .25); }
+  c.pal = (typeof h.pal === 'function' ? h.pal() : h.pal) || null; if (h.stand !== null) { const st = typeof h.stand === 'function' ? h.stand() : h.stand || c.nav.near(at[0], at[2] + .9), far = Math.hypot(hero.pos.x - st[0], hero.pos.z - st[1]); if (!await S.walk(hero, st[0], st[1], far > 6)) return; if (S.busy || S.cur !== c) return; if (st.length > 2) hero.turn(st[2]); else hero.faceTo(at[0], at[2], .25); }
   await S.run(async () => { let f; if (verb === 'item') { f = h.items && h.items[item]; if (f === undefined) f = h.items && h.items.any; if (f === undefined) { const n = S.NO[item] || ['That won’t help.']; f = n[noN++ % n.length]; } } else f = h[verb]; await S.wait(.18); await S.does(f, c); });
 };
 /* a line, a script, a list to go round, or a function that gives one of those. Lines in “quotes” are Quibble's */
-S.does = async (f, c) => { if (Array.isArray(f)) f = S.cyc('cyc' + f[0].slice(0, 14), f); if (typeof f === 'function') f = await f(c); if (typeof f === 'string') { if (/^([A-Z](\(\w+\))?: |[>~!=^@?])/m.test(f.trim())) await S.play(f); else if (f[0] === '“' && c.ppl.quibble && /”$/.test(f)) await S.say('quibble', f.slice(1, -1)); else await S.say('hattie', f); } };
+S.does = async (f, c) => { for (let i = 0; i < 3 && f && typeof f !== 'string'; i++) { if (Array.isArray(f)) f = S.cyc('cyc' + f[0].slice(0, 14), f); if (typeof f === 'function') f = await f(c); } if (typeof f === 'string') { if (/^([A-Z](\(\w+\))?: |[>~!=^@?])/m.test(f.trim())) await S.play(f); else if (f[0] === '“' && c.ppl.quibble && /”$/.test(f)) await S.say('quibble', f.slice(1, -1)); else await S.say('hattie', f); } };
 
 /* in and out of the map */
 S.crossing = async () => { const c = S.cur; if (S.busy) return; await S.run(async () => { if (c.def.onCross && await c.def.onCross(c)) return; c.moved = false; c.hero.pose = 'map'; const m = S.heldMap(); c.hero.hold('map', m, [-.2, -.02, .14]); S.A.play('unfold'); await S.wait(.7); S.A.play('cross'); const to = c.def.inside ? S.state.place || 'town' : S.state.sheet || 'sheet'; (S.state.at = S.state.at || {})[c.id] = [c.hero.pos.x, c.hero.pos.z]; await S.goto(to, { resume: true, cross: true }); }); };

@@ -57,6 +57,13 @@ $('tGo').onclick = () => begin(page > 0 ? half(page) || S.fresh(page) : front()[
 $('tNew').onclick = () => { if (ask) return begin(S.fresh(page)); S.A.play('tap'); ask = true; buttons(); }; $('tBack').onclick = () => { S.A.play('tap'); if (ask) ask = false; else page = page === 'list' ? 0 : 'list'; buttons(); }; $('tSet').onclick = () => { S.A.start(); S.ui.menu(); };
 $('eBack').onclick = () => { S.ended = false; S.toTitle(); }; $('eNext').onclick = () => { S.ended = false; begin(S.fresh((S.state.ch || 1) + 1)); };
 
+/* the phone's own back button, when this is an app: true if it did something, false to leave the game */
+S.back = () => {
+  if (S.paused) $('mClose').click(); else if (!$('sketch').hidden) $('skout').click(); else if (!$('spell').hidden) $('spno').click(); else if (S.ended) $('eBack').click();
+  else if (S.inTitle) { if ($('tBack').hidden) return false; $('tBack').click(); } else if (S.busy) return true; else if (S.ui.verbsOpen()) S.ui.closeVerbs(); else if (S.ui.bagOpen) S.ui.bag(false); else if (S.ui.held) S.ui.hold(null); else S.ui.menu();
+  return true;
+};
+
 /* ---------- loop, with quality that adapts to the phone ---------- */
 let last = 0, acc = 0, n = 0, slow = 0; const loop = now => {
   requestAnimationFrame(loop); let dt = (now - last) / 1000; const raw = dt; last = now; if (dt > .5) dt = .05; if (S.paused || document.hidden) return;

@@ -29,6 +29,9 @@ S.tween = (dur, fn) => new Promise(res => {
 S.wait = sec => S.tween(sec, () => {});
 S.until = test => new Promise(res => { const off = S.onTick(() => { if (test()) { off(); res(); } }); });
 
+/* older phones */
+if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function (...c) { this.textContent = ''; this.append(...c); };
+
 /* ---------- state ---------- */
 const KEY = 'unfinished-map.save.ch', SET = 'unfinished-map.settings.v1';
 S.LAST = 4; S.NUM = ['', 'one', 'two', 'three', 'four'];

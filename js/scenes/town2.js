@@ -23,7 +23,7 @@ const pip = async c => {
 const base = S.scenes.town;
 S.scene('town2', {
   set: 'town2', music: () => dark() ? 'night' : 'town', amb: { air: 1, birds: .5 }, walk: base.walk, block: base.block, spots: base.spots,
-  shots: { ...base.shots, owl: { p: [4.6, 4.2, 4.6], t: [8.0, 7.35, -2.45], f: 30 }, nightwide: { p: [-1.0, 1.9, 12.6], t: [-.4, 5.2, -6], f: 50 }, sitting: { p: [-3.4, 1.35, 6.4], t: [-2.9, .95, 2.3], f: 34 }, up: { p: [-2.7, 1.3, 7.0], t: [-1.0, 7.4, -12], f: 42 } },
+  shots: { ...base.shots, owl: { p: [4.6, 4.2, 4.6], t: [8.0, 7.35, -2.45], f: 30 }, nightwide: { p: [-1.0, 1.9, 12.6], t: [-.4, 5.2, -6], f: 50 }, sitting: { p: [-2.9, 1.35, 6.8], t: [-2.6, .85, 2.6], f: 34 }, up: { p: [-2.7, 1.3, 7.0], t: [-1.0, 7.4, -12], f: 42 } },
   setup(c) {
     const n = dark(); c.add('crumb', 'crumb', { x: 3.4, z: 1.7, ry: -.2, scale: 1.16, pose: n ? 'nod' : 'mitts', mood: 'worried' }); if (n) c.ppl.crumb.shut = true;
     if (n) { const p = c.add('pip', 'pip', { x: -4.05, z: 2.5, ry: .55, scale: 1.08, pose: 'doze' }); p.shut = true; p.fixed = true; p.pos.y = -.04; } else c.add('pip', 'pip', { x: -.35, z: 2.45, ry: .9, scale: 1.08, pose: 'cheer', mood: 'pleased' });
@@ -48,7 +48,7 @@ const know = () => ['owl', 'star', 'moon'].filter(k => S.is('n_' + k));
 
 /* ---------- the end of the chapter ---------- */
 const finale = async c => {
-  const h = c.hero, q = c.ppl.quibble; c.quibStay = true; h.place(-2.9, 2.05, .25, .0); h.pose = 'sit'; h.pos.y = -.22; q.place(-1.95, 2.35, -.1); S.shot('nightwide'); c.camLock = true; c.moved = true; await S.wait(1); await S.caption('And then it was half past eleven, and it was dark, and everybody in Margin remembered at once how tired they were.', 4.4, true); S.shot('up', .4); await S.wait(1.6); S.shot('sitting', 1); q.look = h; h.look = q; await S.wait(1.2);
+  const h = c.hero, q = c.ppl.quibble; c.quibStay = true; h.place(-2.35, 2.62, .15, .0); h.pose = 'sit'; h.pos.y = -.22; q.place(-1.45, 2.9, -.2); S.shot('nightwide'); c.camLock = true; c.moved = true; await S.wait(1); await S.caption('And then it was half past eleven, and it was dark, and everybody in Margin remembered at once how tired they were.', 4.4, true); S.shot('up', .4); await S.wait(1.6); S.shot('sitting', 1); q.look = h; h.look = q; await S.wait(1.2);
   await S.play('H(easy): There’s my star. Right over the bell. It’s got a wobble in it.\nQ: It’s the only one up there that has. You’ll always know which is yours.\nH(pleased): …\nH(worried): Quibble? You *are* smaller.\nQ: It’s the light.\nH: There isn’t any light.\nQ(worried): …Then it’s the dark.'); await S.wait(.5); await S.play('H: It was the bakery, wasn’t it? Every time you draw something, there’s less of you.\nQ(cross): I had a *very big* lunch before the bakery.\nQ(easy): …You could have let me do the night. I’d have done it *properly*.\nH: I know you would. That’s why I didn’t.'); await S.wait(.4); S.A.play('hoot'); S.shot('owl', 0); await S.wait(1.3); S.NAMES.owl = ['The Owl', '#a8744a', '#fff']; await S.say('owl', 'Who.'); S.shot('sitting', 0); await S.wait(.5); await S.play('Q(cross): *Whom*.\nH(pleased): Go to sleep, Quibble.'); await S.wait(.5); await S.goto('post2', { sting: true, stay: true, keep: true });
 };
 

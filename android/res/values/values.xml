@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="name">The Unfinished Map</string>
+  <color name="paper">#f6f1e4</color>
+  <color name="iconback">#77c6be</color>
+  <style name="Paper" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/paper</item>
+    <item name="android:colorPrimary">@color/paper</item>
+    <item name="android:statusBarColor">@color/paper</item>
+    <item name="android:navigationBarColor">@color/paper</item>
+  </style>
+</resources>

@@ -101,7 +101,7 @@ void main(){
   }
   vec3 inked = mix(col, uInk, ink * .82), bare = mix(uPaper, uInk, ink * .8 * smoothstep(.46, .6, f));
   float wash = smoothstep(.715, .735, f), rim = wash * (1. - smoothstep(.735, .80, f));
-  if (uFin >= 0.) { wash = 1.; rim = 0.; }
+  if (uFin > .9) { wash = 1.; rim = 0.; }
   vec3 o = mix(bare, inked * (1. - rim * .16), wash);
   oCol = vec4(o, 1.); oInfo = vec4(fx > .5 && fx < 1.5 ? vec2(.5) : normalize(vV).xy * face * .5 + .5, vFx.x, f);
 }`;
@@ -132,7 +132,7 @@ S.sky = (lo, hi, o = {}) => {
 /* ---------- the pen pass ---------- */
 const PEN = `
 precision highp float; varying vec2 vUv;
-uniform sampler2D tCol, tInfo, tDepth, uNoise; uniform vec2 uRes, uNF; uniform float uDpr, uTime, uLine; uniform vec3 uInk, uPaper;
+uniform sampler2D tCol, tInfo, tDepth, uNoise; uniform vec2 uRes, uNF; uniform float uDpr, uTime, uLine, uFade; uniform vec3 uInk, uPaper;
 float W(vec2 u){ float z = texture2D(tDepth, u).r * 2. - 1.; return (uNF.y + uNF.x - z * (uNF.y - uNF.x)) / (2. * uNF.x * uNF.y); }  /* one over distance: straight across any flat surface */
 void main(){
   vec2 px = 1. / uRes, q = vUv * uRes / uDpr; float t = floor(uTime * 5.) * .137;
@@ -158,6 +158,7 @@ void main(){
   float lum = dot(col, vec3(.3, .59, .11)); vec3 lc = mix(uInk, mix(uInk, col, .55), far);
   if (sil < .5) lc = mix(lc, vec3(.36, .42, .56), 1. - smoothstep(.12, .2, lum));
   col = mix(col, lc, e * ink * mix(1., .62, far)); col = mix(col, vec3(.45, .47, .56), e * pencil * dash * .6);
+  if (uFade > 0.) { float g = texture2D(uNoise, q / 520.).r * .62 + texture2D(uNoise, q / 90.).g * .16 + (1. - length((vUv - .5) * vec2(1.3, 1.1))) * .34, k = uFade * 1.24 - .08; col = mix(col, uPaper, smoothstep(g - .012, g + .012, k)); col = mix(col, uInk, .55 * smoothstep(.03, .0, abs(g - k)) * step(uFade, .995)); }   /* the page is rubbed out from the edges in */
   float grain = texture2D(uNoise, q / 128.).a, fib = texture2D(uNoise, q / vec2(300., 46.)).g;
   col *= .975 + (grain - .5) * .075 + (fib - .5) * .05 + .02; gl_FragColor = vec4(col, 1.);
 }`;
@@ -171,7 +172,7 @@ S.Ink = class {
     this.lc = new T.OrthographicCamera(-1, 1, 1, -1, 1, 80); this.dm = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide });
     this.rt = new T.WebGLMultipleRenderTargets(4, 4, 2, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); this.rt.texture[0].minFilter = this.rt.texture[0].magFilter = T.LinearFilter; this.rt.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType);
     this.pm = new T.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: PEN,
-      uniforms: { tCol: { value: this.rt.texture[0] }, tInfo: { value: this.rt.texture[1] }, tDepth: { value: this.rt.depthTexture }, uNoise: U.uNoise, uRes: { value: new T.Vector2() }, uNF: { value: new T.Vector2() }, uDpr: U.uDpr, uTime: U.uTime, uLine: { value: 1.25 }, uInk: U.uInk, uPaper: U.uPaper } });
+      uniforms: { tCol: { value: this.rt.texture[0] }, tInfo: { value: this.rt.texture[1] }, tDepth: { value: this.rt.depthTexture }, uNoise: U.uNoise, uRes: { value: new T.Vector2() }, uNF: { value: new T.Vector2() }, uDpr: U.uDpr, uTime: U.uTime, uLine: { value: 1.25 }, uFade: { value: 0 }, uInk: U.uInk, uPaper: U.uPaper } });
     this.ps = new T.Scene(); const q = new T.Mesh(new T.PlaneGeometry(2, 2), this.pm); q.frustumCulled = false; this.ps.add(q); this.pc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   }
   size(w, h, dpr) { this.w = w; this.h = h; this.r.setPixelRatio(1); const W = Math.round(w * dpr), H = Math.round(h * dpr); this.r.setSize(W, H, false); this.rt.setSize(W, H); this.pm.uniforms.uRes.value.set(W, H); U.uDpr.value = dpr; }
@@ -180,8 +181,10 @@ S.Ink = class {
     const r = this.r, L = this.lc, s = look.sun, c = look.centre; r.info.reset();
     U.uTime.value = S.time; U.uSun.value.set(...s).normalize(); U.uPx.value = 2 * Math.tan(cam.fov * Math.PI / 360) / this.h; U.uPx.value /= U.uDpr.value; this.pm.uniforms.uNF.value.set(cam.near, cam.far);
     L.left = L.bottom = -look.span; L.right = L.top = look.span; L.position.set(...c).addScaledVector(U.uSun.value, 40); L.lookAt(...c); L.updateProjectionMatrix(); L.updateMatrixWorld(); U.uShadowM.value.multiplyMatrices(L.projectionMatrix, L.matrixWorldInverse);
-    const hid = []; scene.traverse(q => { if ((q.isMesh) && q.visible && !q.userData.cast) { q.visible = false; hid.push(q); } });
-    scene.overrideMaterial = this.dm; r.setRenderTarget(this.sh); r.clear(); r.render(scene, L); scene.overrideMaterial = null; for (const q of hid) q.visible = true;
+    if (!(this.lazy && this.last === scene && (this.n = (this.n || 0) + 1) % 2)) {   /* on a slow phone the shadows are drawn every other frame */
+      this.last = scene; const hid = []; scene.traverse(q => { if ((q.isMesh) && q.visible && !q.userData.cast) { q.visible = false; hid.push(q); } });
+      scene.overrideMaterial = this.dm; r.setRenderTarget(this.sh); r.clear(); r.render(scene, L); scene.overrideMaterial = null; for (const q of hid) q.visible = true;
+    }
     r.setRenderTarget(this.rt); r.setClearColor(0xffffff, 0); r.clear(); r.render(scene, cam);
     r.setRenderTarget(null); r.render(this.ps, this.pc);
   }

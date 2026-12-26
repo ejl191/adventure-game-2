@@ -7,6 +7,8 @@ const v3 = (x, y, z) => new T.Vector3(x, y, z);
 const cols = new Map(), rgb = h => { let c = cols.get(h); if (!c) cols.set(h, c = new T.Color(h)); return c; };
 const _m = new T.Matrix4(), _e = new T.Euler(), _q = new T.Quaternion(), _p = v3(), _n = v3(), _nm = new T.Matrix3(), ONE = v3(1, 1, 1);
 let line = 0;
+/* fewer triangles for small or distant things: multiplies how finely round shapes are cut */
+S.detail = 1; const D = (n, lo) => Math.max(lo, Math.round(n * S.detail));
 const nextLine = S.nextLine = () => { line = (line + 97) % 251; return (line + 2) / 255; };
 
 S.Kit = class {
@@ -49,13 +51,13 @@ S.Kit = class {
     }
     return this.raw(pos, nor, idx, color, new T.Matrix4().compose(v3(x, y + h / 2, z), new T.Quaternion().setFromEuler(new T.Euler(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ')), ONE), o);
   }
-  cyl(x, y, z, r1, r2, h, color, o = {}) { return this.geo(new T.CylinderGeometry(r2, r1, h, o.seg || 18, 1, !!o.open), x, y + (o.mid ? 0 : h / 2), z, color, o); }
-  ball(x, y, z, r, color, o = {}) { return this.geo(new T.SphereGeometry(r, o.seg || 20, o.hs || 14), x, y, z, color, o); }
-  ring(x, y, z, r, t, color, o = {}) { return this.geo(new T.TorusGeometry(r, t, o.ts || 8, o.seg || 28, o.arc || Math.PI * 2), x, y, z, color, o); }
-  tube(pts, r, color, o = {}) { const c = new T.CatmullRomCurve3(pts.map(p => v3(...p)), !!o.closed, 'catmullrom', .5); return this.geo(new T.TubeGeometry(c, o.seg || pts.length * 6, r, o.rs || 7, !!o.closed), 0, 0, 0, color, o); }
+  cyl(x, y, z, r1, r2, h, color, o = {}) { return this.geo(new T.CylinderGeometry(r2, r1, h, o.seg > 7 || !o.seg ? D(o.seg || 18, 8) : o.seg, 1, !!o.open), x, y + (o.mid ? 0 : h / 2), z, color, o); }
+  ball(x, y, z, r, color, o = {}) { return this.geo(new T.SphereGeometry(r, D(o.seg || 20, 6), D(o.hs || 14, 5)), x, y, z, color, o); }
+  ring(x, y, z, r, t, color, o = {}) { return this.geo(new T.TorusGeometry(r, t, D(o.ts || 8, 5), D(o.seg || 28, 12), o.arc || Math.PI * 2), x, y, z, color, o); }
+  tube(pts, r, color, o = {}) { const c = new T.CatmullRomCurve3(pts.map(p => v3(...p)), !!o.closed, 'catmullrom', .5); return this.geo(new T.TubeGeometry(c, D(o.seg || pts.length * 6, 3), r, D(o.rs || 7, 4), !!o.closed), 0, 0, 0, color, o); }
   /* a tube that tapers from r0 to r1, swelling by o.bulge in the middle */
   lock(pts, r0, r1, color, o = {}) {
-    const c = new T.CatmullRomCurve3(pts.map(p => v3(...p))), n = o.seg || pts.length * 5, rs = o.rs || 9, g = new T.TubeGeometry(c, n, 1, rs), p = g.attributes.position, q = v3();
+    const c = new T.CatmullRomCurve3(pts.map(p => v3(...p))), n = D(o.seg || pts.length * 5, 5), rs = D(o.rs || 9, 5), g = new T.TubeGeometry(c, n, 1, rs), p = g.attributes.position, q = v3();
     for (let i = 0; i <= n; i++) { c.getPointAt(i / n, q); const t = i / n, r = (S.lerp(r0, r1, t)) * (1 + (o.bulge || 0) * Math.sin(t * Math.PI)); for (let j = 0; j <= rs; j++) { const k = i * (rs + 1) + j; p.setXYZ(k, q.x + (p.getX(k) - q.x) * r, q.y + (p.getY(k) - q.y) * r, q.z + (p.getZ(k) - q.z) * r); } }
     return this.one(() => { this.geo(g, 0, 0, 0, color, o); const e = pts[pts.length - 1], b = pts[0]; if (r1 > .003) this.ball(...e, r1, color, { ...o, seg: 10, hs: 8 }); if (r0 > .003) this.ball(...b, r0, color, { ...o, seg: 10, hs: 8 }); }, this.gid);
   }
@@ -65,11 +67,18 @@ S.Kit = class {
   arch(x, y, z, w, h, depth, color, o = {}) { const s = new T.Shape(), r = w / 2; s.moveTo(-r, 0); s.lineTo(-r, h - r); s.absarc(0, h - r, r, Math.PI, 0, true); s.lineTo(r, 0); s.lineTo(-r, 0); return this.shape(x, y, z, s, depth, color, o); }
   /* smooth skin through oval rings [y, rx, rz, cx, cz] */
   loft(rings, color, o = {}) {
-    const n = o.seg || 26, P = [], I = [], L = rings.length, up = rings[0][0] < rings[L - 1][0];
+    const n = D(o.seg || 26, 10), P = [], I = [], L = rings.length, up = rings[0][0] < rings[L - 1][0];
     rings.forEach(([y, rx, rz, cx = 0, cz = 0], q) => { const t = q / (L - 1); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, f = 1 + (o.fold || 0) * t * t * Math.sin(a * (o.folds || 7) + 1); P.push(cx + Math.sin(a) * rx * f, y, cz + Math.cos(a) * rz * f); } });
     for (let j = 0; j < L - 1; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n, c = a + n, d = b + n; if (up) I.push(a, b, c, b, d, c); else I.push(a, c, b, b, c, d); }
     for (const [cap, j] of [[o.capA, 0], [o.capB, L - 1]]) if (cap) { const r = rings[j], k = P.length / 3; P.push(r[3] || 0, r[0] + (cap === true ? 0 : cap), r[4] || 0); for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n; if ((j === 0) === up) I.push(k, b, a); else I.push(k, a, b); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setIndex(I); g.computeVertexNormals(); return this.geo(g, 0, 0, 0, color, o);
+  }
+  /* part of the way round a set of rings: an apron, a bib */
+  panel(rings, a0, a1, color, o = {}) {
+    const n = o.seg || 14, L = rings.length, P = [], N = [], I = [];
+    rings.forEach(([y, rx, rz, cx = 0, cz = 0]) => { for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; P.push(cx + Math.sin(a) * rx, y, cz + Math.cos(a) * rz); N.push(Math.sin(a), 0, Math.cos(a)); } });
+    for (let j = 0; j < L - 1; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; if (rings[0][0] < rings[L - 1][0]) I.push(a, b, c, b, d, c); else I.push(a, c, b, b, c, d); }
+    return this.raw(P, N, I, color, new T.Matrix4(), o);
   }
   rope(a, b, sag, r, color, o) { const p = []; for (let i = 0; i <= 6; i++) { const t = i / 6; p.push([S.lerp(a[0], b[0], t), S.lerp(a[1], b[1], t) - Math.sin(t * Math.PI) * sag, S.lerp(a[2], b[2], t)]); } return this.tube(p, r, color, o); }
   /* solid capital letters standing on y, centred on x */
@@ -86,5 +95,11 @@ S.Kit = class {
     A('position', this.P, 3); A('normal', this.N, 3); A('aCol', this.C, 3); A('aFx', this.F, 2); g.setIndex(this.P.length / 3 > 65535 ? new T.BufferAttribute(new Uint32Array(this.I), 1) : new T.BufferAttribute(new Uint16Array(this.I), 1));
     const m = new T.Mesh(g, mat || S.mat()); m.userData.cast = true; return m;
   }
+};
+/* a word whose letters are separate things, so that they can be taken: [{ ch, m, x, w }], x from the middle of the word */
+S.letters = (text, size, depth, color, o = {}) => {
+  const r = S.rng(o.seed || 5), L = [...text].map(c => S.GLYPHS[c] || [.3, '']), W = L.reduce((s, l) => s + l[0], 0) * size, g = new T.Group(); let cx = -W / 2;
+  g.L = L.map(([adv], i) => { const w = adv * size, k = new S.Kit(i + 3); k.word(0, 0, 0, text[i], size, depth, color, { v: 0 }); const m = k.mesh(o.mat || S.mat({ side: T.DoubleSide })), q = { ch: text[i], m, x: cx + w / 2, w, y: (r() - .35) * (o.wonk || 0) * size * .3, rz: (r() - .5) * (o.wonk || 0) }; m.position.set(q.x, q.y, 0); m.rotation.z = q.rz; g.add(m); cx += w; return q; });
+  return g;
 };
 }

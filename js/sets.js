@@ -64,6 +64,9 @@ const heldMap = S.heldMap = () => {
 
 /* what people hold */
 const PROPS = S.PROPS = {
+  hat: k => { k.loft([[0, .4, .38], [.012, .405, .385], [.03, .19, .18]], '#5d4a7a', { capA: true, seg: 40 }); k.loft([[.02, .18, .172], [.17, .155, .15], [.21, .02, .02]], '#5d4a7a', { capB: true, seg: 30 }); k.loft([[.03, .186, .178], [.075, .18, .172]], '#e9a24c', { seg: 30 }); },
+  pencil: k => k.at(0, 0, 0, 0, () => { k.cyl(0, -.15, 0, .016, .016, .3, '#f3c84b', { seg: 7 }); k.cyl(0, .15, 0, .016, .003, .05, CREAM, { seg: 7 }); k.cyl(0, -.18, 0, .017, .017, .03, RED, { seg: 7 }); }, 1, 0, 1.1),
+  conker: k => { k.ball(0, 0, 0, .07, '#7a3b22', { s: [1, .92, .95] }); k.ball(0, .035, .02, .035, '#d9b48a', { s: [1, .6, .8] }); k.tube([[0, -.05, 0], [.02, -.16, 0], [-.02, -.27, .01]], .008, CREAM, { rs: 5 }); k.ball(-.02, -.27, .01, .017, CREAM); },
   cloth: k => { k.one(() => { k.lock([[0, .02, 0], [.05, -.1, .02], [.02, -.24, 0]], .07, .09, '#e9e3ee', { rs: 10 }); k.lock([[0, 0, .02], [-.07, -.12, .03], [-.08, -.2, .02]], .05, .06, '#e9e3ee'); }); },
   bun: k => { k.ball(0, -.02, 0, .13, '#a9623a', { s: [1.15, .72, 1.05] }); k.ball(0, .045, 0, .1, '#c9793a', { s: [1.1, .5, 1] }); for (let i = 0; i < 5; i++) k.ball(Math.cos(i * 1.4) * .06, .088, Math.sin(i * 1.4) * .05, .011, '#fff3d2', { fx: 1, seg: 6, hs: 5 }); },
   letter: k => { k.box(0, -.1, 0, .3, .2, .014, '#fffaf0', { j: .002 }); k.tube([[-.14, .09, .012], [0, -.01, .014], [.14, .09, .012]], .006, INK, { fx: 1, rs: 5 }); k.box(.1, -.07, .01, .045, .05, .008, RED, { fx: 1, j: 0 }); },
@@ -150,8 +153,8 @@ sets.post = () => {
     k.at(3.45, 1.12, -.25, 0, () => { k.cyl(0, 0, 0, .1, .1, .03, DARK); k.ball(0, .04, 0, .085, BRASS, { s: [1, .9, 1] }); k.ball(0, .12, 0, .02, INK); });
     /* dead letters */
     k.box(4.15, 2.42, -3.05, 2.9, .08, .5, PINE); k.box(4.15, 3.32, -3.05, 2.9, .08, .5, PINE); for (const x of [2.72, 5.58]) k.box(x, 2.3, -3.05, .08, 1.3, .5, DARK); for (let j = 0; j < 2; j++) for (let i = 0; i < 24; i++) k.box(2.86 + i * .112, 2.5 + j * .9, -3.0, .05, .3 + k.r() * .28, .32, k.pick([...LET, '#b9b6c6', '#d9cdb4']), { rz: k.rnd(-.12, .12), j: .003 }); k.box(4.15, 3.44, -2.95, 2.3, .4, .08, '#33507a'); k.word(4.15, 3.5, -2.9, 'DEAD LETTERS', .29, .03, BRASS, { fx: 1 });
-    /* her hat, on its hook since a Tuesday */
-    k.at(2.0, 2.62, -3.1, 0, () => { k.lock([[0, 0, .0], [0, -.03, .12], [0, .05, .16]], .02, .015, BRASS); k.at(0, -.1, .14, 0, () => { k.loft([[0, .4, .38], [.012, .405, .385], [.03, .19, .18]], '#5d4a7a', { capA: true, seg: 40 }); k.loft([[.02, .18, .172], [.17, .155, .15], [.21, .02, .02]], '#5d4a7a', { capB: true, seg: 30 }); k.loft([[.03, .186, .178], [.075, .18, .172]], '#e9a24c', { seg: 30 }); }, .92, 1.25); });
+    /* the hook for her hat */
+    k.at(2.0, 2.62, -3.1, 0, () => k.lock([[0, 0, .0], [0, -.03, .12], [0, .05, .16]], .02, .015, BRASS));
     /* stove and kettle */
     k.at(-5.1, 0, -2.2, .3, () => { k.box(0, .1, 0, .9, .95, .74, '#3a3a52', { j: .01 }); for (const s of [-1, 1]) k.ball(s * .34, .06, .28, .07, '#3a3a52'); k.box(0, 1.05, 0, 1.04, .08, .86, '#2c2b40'); k.box(0, .3, .38, .56, .42, .04, '#4a4a66'); for (let i = 0; i < 4; i++) k.box(-.18 + i * .12, .38, .405, .06, .24, .02, '#f7a03c', { fx: 1, j: 0 }); k.cyl(.22, 1.13, -.16, .1, .1, 4, '#3a3a52'); k.lathe(-.16, 1.13, .08, [[0, 0], [.17, 0], [.19, .08], [.13, .22], [.05, .25], [0, .27]], RED); k.tube([[-.3, 1.22, .08], [-.42, 1.3, .08], [-.44, 1.38, .08]], .025, RED); k.tube([[-.28, 1.34, .08], [-.16, 1.52, .08], [-.04, 1.34, .08]], .015, INK); });
     /* sacks, a stool, a rug, a lamp */
@@ -163,8 +166,10 @@ sets.post = () => {
     k.at(-6.1, 0, .55, .12 + PI / 2, () => { k.arch(0, 0, .0, 1.7, 2.75, .12, CREAM); k.arch(0, 0, .06, 1.42, 2.6, .08, '#cfe9e2', { fx: 1 }); }); k.at(-5.85, 0, -.35, .5, () => { k.arch(.66, 0, 0, 1.36, 2.56, .07, '#2f8079'); k.ball(1.16, 1.2, .1, .05, BRASS); });
   }));
   if (S.is('E')) { const k = new S.Kit(9), x = -4.05 + 8.5 * .44, y = 1.12 + 3 * .43 + .025; k.box(x, y, -2.6, .39, .38, .03, '#6b4038', { j: 0 }); for (let q = 0; q < 3; q++) k.box(x - .1 + q * .08, y, -2.57, .03, .26, .03, ['#fffaf0', '#f3c9a8', '#cfe0e6'][q], { rz: -.1, j: .002 }); g.add(k.mesh(S.mat())); }
+  /* her hat, on its hook since a Tuesday */
+  H.hat = S.prop('hat'); H.hat.position.set(2.0, 2.52, -2.96); H.hat.rotation.x = 1.25; H.hat.scale.setScalar(.92); H.hat.visible = !S.is('gothat'); g.add(H.hat);
   /* the hands of the clock, and whose pigeonhole is whose */
-  const [hr, mn] = { 1: [9, 4], 2: S.is('night') ? [11, 20] : [10, 30], 3: S.is('nine') ? [9, 0] : [8, 59], 4: [9, 0] }[S.state.ch || 1], hand = (w, h, a, z) => { const k = new S.Kit(2); k.box(0, 0, 0, w, h, .012, INK, { fx: 1, j: 0 }); const m = k.mesh(S.mat({ fin: 1 })); m.position.set(-1.4, 4.33, z); m.rotation.z = -a; g.add(m); return m; }; H.hands = [hand(.035, .2, (hr + mn / 60) * PI / 6, -2.99), hand(.024, .28, mn * PI / 30, -2.985)];
+  const [hr, mn] = { 1: [9, 4], 2: S.is('night') ? [11, 20] : [10, 30], 3: S.is('nine') ? [9, 0] : [8, 59], 4: [9, 45] }[S.state.ch || 1], hand = (w, h, a, z) => { const k = new S.Kit(2); k.box(0, 0, 0, w, h, .012, INK, { fx: 1, j: 0 }); const m = k.mesh(S.mat({ fin: 1 })); m.position.set(-1.4, 4.33, z); m.rotation.z = -a; g.add(m); return m; }; H.hands = [hand(.035, .2, (hr + mn / 60) * PI / 6, -2.99), hand(.024, .28, mn * PI / 30, -2.985)];
   const nk = new S.Kit(6); nk.box(0, -.05, 0, .4, .13, .02, '#fffaf0', { j: .002 }); nk.word(0, -.03, .012, 'H VOLE', .115, .01, INK, { fx: 1 }); H.name = nk.mesh(S.mat({ side: T.DoubleSide })); H.name.position.set(1.0, 1.1, -2.57); g.add(H.name);
   const kn = new S.Kit(4); kn.box(0, 0, 0, .52, .2, .34, '#d9a55c', { j: .004 }); kn.box(0, -.004, 0, .06, .212, .35, '#fbf3dc', { j: 0 }); kn.box(0, -.004, 0, .53, .212, .05, '#fbf3dc', { j: 0 }); H.parcel = kn.mesh(S.mat({ fin: 1 })); H.parcel.position.set(3.95, 1.12, -.35); H.parcel.rotation.y = -.25; H.parcel.visible = false; g.add(H.parcel);
   return Object.assign(H, { sky: S.sky('#e9b98f', '#e9b98f', { lines: 0, fin: 1 }), sun: [-.5, .72, .78], centre: [0, 1.2, -.5], span: 7.4, near: .8, far: 60, floor: () => 0, soft: 2, base: 1, hole: [] });

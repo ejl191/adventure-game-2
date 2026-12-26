@@ -39,6 +39,7 @@ const LOOKS = {
   frank: { kind: 'stout', skin: '#eab891', nose: '#c98c68', hair: '#f4efe6', cheek: '#e8836c', sleeve: RED, cuff: BRASS, boot: '#3a2f45', bootTop: '#5a4a66', legs: 'stockings', a: '#6d6a94', b: '#8c89b0', stretch: stretch(.8, .94, 1.42, 1.04) },
   pip: { kind: 'cape', skin: '#f2c9a4', nose: '#d99a72', hair: '#d0672f', cheek: '#f0957a', sleeve: '#fbf3dc', cuff: '#3f8f8b', boot: '#c8453a', bootTop: '#e58a6a', legs: 'breeches', a: '#3f8f8b', b: '#fbf3dc', main: '#f3b92f', dark: '#c98a1c', band: '#d99a22', breech: '#5d8a5f', breechTop: '#7da97a', stretch: stretch(.74, .8, .9, 1.0) },
   crumb: { kind: 'baker', skin: '#f0c19c', nose: '#d58d6c', hair: '#7a4128', cheek: '#ee9478', sleeve: '#cfe0e6', cuff: '#a9c7d2', boot: '#5a3d36', bootTop: '#7a5548', legs: 'trousers', leg: '#6b5a86', stretch: stretch(.96, 1.12, 1.5, 1.08) },
+  ottoline: { kind: 'coat', skin: '#a9683f', nose: '#8a5233', hair: '#f1ebe0', cheek: '#c4664a', sleeve: '#6b5590', cuff: '#e9dcc0', boot: '#4a3040', bootTop: '#6d4a56', legs: 'trousers', leg: '#8d93bb', main: '#6b5590', dark: '#4c3a6d', scarf: '#2f8f88', scarf2: '#246f6c', band: '#e9a24c', brow: '#f1ebe0', stretch: stretch(1.24, 1.04, 1.06, .9) },
   draft: { kind: 'coat', skin: '#ffffff', nose: '#ffffff', hair: '#ffffff', cheek: '#ffffff', sleeve: '#ffffff', cuff: '#ffffff', boot: '#ffffff', bootTop: '#ffffff', legs: 'trousers', leg: '#ffffff', main: '#ffffff', dark: '#ffffff', hat: 1, plain: 1, stretch: stretch(1.62, 1.24, .92, .84) }
 };
 /* a ribbon of cloth along a path */
@@ -69,7 +70,7 @@ const body = look => {
       k.loft([[.94, .16, .11, 0, 0], [.86, .2, .152, 0, -.01], [.774, .236, .19, 0, -.018]], L0.dark, { fold: .055, folds: 8, seg: 56 });
       k.loft([[.99, .105, .098, 0, .002], [1.02, .078, .078, 0, .002], [1.055, .085, .085, 0, 0]], L0.dark, { seg: 26 }); k.ball(0, .985, .102, .021, BRASS, { s: [1, 1, .6] }); });
   } else if (kind === 'coat') {
-    const C = L0.main, D = L0.dark, W = L0.plain, SC = W ? C : RED;
+    const C = L0.main, D = L0.dark, W = L0.plain, SC = W ? C : L0.scarf || RED;
     k.on(torso, () => k.loft([[.6, .1, .09], [.8, .1, .09], [.96, .1, .085], [1.03, .056, .056]], W ? C : CREAM, { capA: true }));
     k.on(skirt, () => {
       k.loft([[1.0, .078, .075, 0, -.004], [.975, .118, .098, 0, -.002], [.9, .138, .118], [.79, .13, .114], [.695, .128, .113], [.6, .156, .138, 0, -.004], [.46, .188, .168, 0, -.012], [.33, .214, .194, 0, -.02]], C, { fold: .05, folds: 7, seg: 60 });
@@ -86,7 +87,7 @@ const body = look => {
       k.ring(0, 1.012, 0, .073, .032, SC, { rx: Math.PI / 2 + .12, seg: 34, ts: 12 }); k.ring(.004, 1.047, .004, .066, .028, SC, { rx: Math.PI / 2 - .16, ry: .1, seg: 34, ts: 12 }); k.ball(-.05, 1.0, .062, .032, SC, { s: [1, 1.1, .9] }); });
     if (!W) k.on((x, y, z) => { const a = smooth(-.02, -.12, x), b = smooth(-.16, -.36, x); return [['chest', 1 - a], ['sc1', a * (1 - b)], ['sc2', b]]; }, () => {
       const P = [[-.03, 1.02, -.07], [-.12, 1.035, -.15], [-.24, .985, -.2], [-.36, 1.0, -.25], [-.5, .93, -.27]]; ribbon(k, P, .085, SC, { n: 22 }); for (let i = 0; i < 4; i++) k.tube([[-.5, .97 - i * .027, -.268 - i * .004], [-.53, .955 - i * .03, -.276]], .0055, SC, { rs: 5, seg: 3 });
-      ribbon(k, [[-.02, 1.0, -.075], [-.09, .95, -.15], [-.17, .87, -.18], [-.24, .8, -.23]], .07, '#c8352c', { n: 14 }); });
+      ribbon(k, [[-.02, 1.0, -.075], [-.09, .95, -.15], [-.17, .87, -.18], [-.24, .8, -.23]], .07, L0.scarf2 || '#c8352c', { n: 14 }); });
   } else if (kind === 'baker') {
     const C = L0.sleeve, A = '#fffaf0', R = [[.42, .168, .162, 0, .006], [.55, .165, .165, 0, .012], [.68, .166, .178, 0, .022], [.78, .166, .182, 0, .026], [.86, .152, .152, 0, .014]];
     k.on((x, y) => y > .56 ? torso(x, y) : [['hips', 1]], () => {
@@ -116,7 +117,7 @@ const body = look => {
     for (const s of [-1, 1]) k.ball(s * .096, HY - .058, .121, st ? .031 : .024, L0.cheek, { s: [1, .66, .25], ry: s * .6 });
     if (st) for (const s of [-1, 1]) { plain(q => q.lock([[s * .036, HY - .052, .168], [s * .062, HY - .078, .158], [s * .064, HY - .1, .15]], .0022, .0012, INK, { rs: 5 }), '#a86a4c'); for (const d of [0, 1]) plain(q => q.lock([[s * .106, HY + .004 - d * .013, .124], [s * .126, HY + .01 - d * .02, .106]], .002, .001, INK, { rs: 5 }), '#a86a4c'); }
   }, FACE));
-  const bc = kind === 'stout' ? '#fffdf4' : kind === 'baker' ? HAIR : INK, lid = kind === 'coat' ? 1.2 : 1;
+  const bc = L0.brow ? L0.brow : kind === 'stout' ? '#fffdf4' : kind === 'baker' ? HAIR : INK, lid = kind === 'coat' ? 1.2 : 1;
   for (const [s, L] of [[1, 'L'], [-1, 'R']]) {
     k.on('eye' + L, () => k.one(() => { const r = kind === 'stout' ? .9 : 1; k.ball(s * .066, 1.232, .1455, .031 * r, '#fffdf4', { s: [.92, 1.2, .42], ry: s * .34, fx: 1 }); k.ball(s * .063 + .004, 1.229, .154, .0232 * r, kind === 'stout' ? '#24435c' : '#3a2320', { s: [.84, 1.16, .4], ry: s * .28, fx: 1 }); k.ball(s * .063 + .011, 1.243, .1645, .0068, '#ffffff', { fx: 1, seg: 8, hs: 6 }); }));
     k.on('head', () => k.one(() => { plain(q => q.lock([[s * .032, 1.252, .158], [s * .062, 1.271, .159], [s * .1, 1.254, .139]], .0045 * lid, .0098 * lid, INK, { rs: 6 })); if (kind !== 'stout') plain(q => q.lock([[s * .098, 1.256, .14], [s * .116, 1.268, .124]], .008, .002, INK, { rs: 6 })); }, FACE));
@@ -140,7 +141,7 @@ const body = look => {
       k.one(() => { k.ball(0, HY + .034, -.03, .178, HAIR, { s: [1.0, .99, .94], seg: 30, hs: 20 }); for (const s of [-1, 1]) k.lock([[s * .15, HY + .07, .06], [s * .162, HY + .0, .045], [s * .158, HY - .06, .035]], .022, .006, HAIR); }, HID);
       k.one(() => { const r = S.rng(12); for (let i = 0; i < 52; i++) { const y = 1 - (i + .5) / 52 * 1.55, R = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.4; k.ball(.035 + Math.sin(a) * R * .15, HY + .27 + y * .125, -.025 + Math.cos(a) * R * .14, .05 + r() * .026, HAIR, { seg: 14, hs: 10 }); } for (let i = 0; i < 6; i++) { const t = i / 5; k.ball(lerp(-.115, .14, t), HY + .155 + Math.sin(t * 3) * .012 - (i === 5 ? .03 : 0), .105 - Math.abs(t - .5) * .09, .037 + (i % 2) * .008, HAIR, { seg: 12, hs: 9 }); } }, HID);
       k.at(-.166, HY + .03, .03, 0, () => k.one(() => { k.cyl(0, -.09, 0, .0105, .0105, .19, MUST, { seg: 8 }); k.cyl(0, .1, 0, .0105, .001, .03, '#f1d9b0', { seg: 8 }); k.cyl(0, -.115, 0, .012, .012, .026, RED, { seg: 8 }); }), 1, 1.1, .1);
-      k.loft([[HY + .118, .171, .163, .003, -.022], [HY + .155, .165, .158, .006, -.026]], RED, { seg: 40 });
+      k.loft([[HY + .118, .171, .163, .003, -.022], [HY + .155, .165, .158, .006, -.026]], L0.band || RED, { seg: 40 });
     } else if (kind === 'stout') {
       k.one(() => { k.ball(0, HY + .03, -.04, .182, HAIR, { s: [1.02, .98, .92], seg: 30, hs: 20 }); for (let i = 0; i < 16; i++) { const a = lerp(1.05, Math.PI * 2 - 1.05, i / 15); k.lock([[Math.sin(a) * .12, HY + .15, Math.cos(a) * .11 - .03], [Math.sin(a) * .178, HY + .04, Math.cos(a) * .16 - .03], [Math.sin(a) * .15, HY - .07, Math.cos(a) * .14 - .05]], .03, .02, HAIR, { bulge: .3 }); } }, HID);
       for (let i = 0; i < 5; i++) { const t = i / 4; k.lock([[lerp(-.03, .05, t), HY + .165, .1], [lerp(-.09, .1, t), HY + .135, .135 - Math.abs(t - .5) * .04], [lerp(-.15, .155, t), HY + .062, .1 - Math.abs(t - .5) * .03]], .026, .008, HAIR, { bulge: .35 }); }

@@ -68,7 +68,7 @@ S.topics = async (list, bye = 'I’d better get on.') => { for (;;) { const L = 
    > words            a caption        ~1.5   wait       !bell   a sound
    =hattie reach      a pose           ^hattie -1 2      walk there          @main .8  go to a shot
    ?crumb hattie      look at somebody (or at nobody) */
-const WHO = { H: 'hattie', Q: 'quibble', F: 'frank', C: 'crumb', P: 'pip', L: 'legend', S: 'something', U: 'sun', D: 'draft', O: 'ottoline', M: 'moon', G: 'goat', N: 'snail', K: 'lake', W: 'sow', E: 'everybody', B: 'owl' };
+const WHO = { H: 'hattie', Q: 'quibble', F: 'frank', C: 'crumb', P: 'pip', L: 'legend', S: 'something', U: 'sun', D: 'draft', O: 'ottoline', M: 'moon', G: 'goat', N: 'snail', K: 'lake', W: 'sow', E: 'everybody', B: 'owl', Y: 'barnaby', Z: 'sack' };
 S.play = async txt => {
   for (let l of txt.split('\n')) { l = l.trim(); if (!l) continue; const c = S.cur; let m;
     if ((m = /^([A-Z])(?:\((\w+)\))?: (.*)$/.exec(l))) await S.say(WHO[m[1]], m[3], m[2]); else if (l[0] === '>') await S.caption(l.slice(1).trim()); else if (l[0] === '~') await S.wait(+l.slice(1)); else if (l[0] === '!') S.A.play(l.slice(1));

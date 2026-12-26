@@ -39,7 +39,7 @@ S.fit = force => {
 
 /* ---------- title ---------- */
 /* the card at the end of a chapter; waits until the player goes on */
-S.theEnd = async () => { const ch = S.state.ch || 1, more = ch < S.LAST; S.finish(ch); S.save(); $('endcard').classList.toggle('last', !more); $('esub').textContent = more ? 'End of chapter ' + S.NUM[ch] : 'Drawn, spelled and corrected by Quibble.'; $('eNext').hidden = !more; if (more) $('eNext').textContent = 'On to chapter ' + S.NUM[ch + 1]; $('endcard').hidden = false; S.ended = true; await S.until(() => !S.ended); };
+S.theEnd = async () => { const ch = S.state.ch || 1, more = ch < S.LAST; S.finish(ch); S.save(); $('endcard').classList.toggle('last', !more); $('endcard').querySelector('h1').innerHTML = more ? 'The Unfinished Map' : 'The <s>end</s> and'; $('esub').textContent = more ? 'End of chapter ' + S.NUM[ch] : 'Drawn, spelled and corrected by Quibble.'; $('eNext').hidden = !more; if (more) $('eNext').textContent = 'On to chapter ' + S.NUM[ch + 1]; $('endcard').hidden = false; S.ended = true; await S.until(() => !S.ended); };
 S.toTitle = async () => { S.inTitle = true; S.ui.hud(false); $('endcard').hidden = true; await S.goto('title'); $('title').hidden = false; page = 0; buttons(); };
 /* a save that somebody is part of the way through */
 const half = ch => { const s = S.readSave(ch); return s && !s.flags.done && s.flags.intro ? s : null; }, open = ch => ch === 1 || S.finished(ch - 1) || !!half(ch), cap = t => t[0].toUpperCase() + t.slice(1);

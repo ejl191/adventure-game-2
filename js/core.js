@@ -39,7 +39,7 @@ const START = {
   1: { scene: 'town', flags: {}, inv: ['letter'] },
   2: { scene: 'town2', flags: { ...ONE, qs: 1.16 }, inv: ['pencil'], sheet: 'shore' },
   3: { scene: 'town3', flags: { ...ONE, qs: 1.1 }, inv: ['pencil', 'L'], sheet: 'rough' },
-  4: { scene: 'post4', flags: { ...ONE, qs: .84 }, inv: ['pencil', 'L', 'M', 'T', 'H'], sheet: 'edge' }
+  4: { scene: 'post4', flags: { ...ONE, ...all('metdraft', 'self', 'snug'), qs: .84 }, inv: ['pencil', 'L', 'M', 'T', 'H'], sheet: 'edge' }
 };
 S.fresh = (ch = 1) => { const q = START[ch], s = { v: 1, ch, scene: q.scene, flags: { ...q.flags }, inv: [...q.inv], asked: {}, stamp: 0 }; if (q.sheet) { s.place = q.scene; s.sheet = q.sheet; } return s; };
 S.state = S.fresh();

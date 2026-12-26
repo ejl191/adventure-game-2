@@ -57,7 +57,7 @@ void main(){
 const FRAG = `
 layout(location = 0) out vec4 oCol; layout(location = 1) out vec4 oInfo;
 varying vec3 vW, vN, vV, vR, vRN, vCol; varying vec2 vFx; varying float vZ;
-uniform sampler2D uShadow; uniform mat4 uShadowM; uniform vec3 uSun, uPaper, uInk, uShade, uTint, uRim; uniform float uPx, uDpr, uFin, uHatch;
+uniform sampler2D uShadow; uniform mat4 uShadowM; uniform vec3 uSun, uPaper, uInk, uShade, uTint, uRim; uniform float uPx, uDpr, uFin, uHatch, uRest;
 ${FINISH}
 float shadow(vec3 p, vec3 n){
   vec4 q = uShadowM * vec4(p + n * .035, 1.); vec3 c = q.xyz / q.w * .5 + .5;
@@ -87,7 +87,7 @@ void main(){
   vec3 an = abs(normalize(vRN)), p = vR; vec2 h = an.y > max(an.x, an.z) * 1.05 ? p.xz : an.x > an.z ? p.zy : p.xy;
   float a1 = h.x * .74 + h.y * .67, a2 = h.x * -.67 + h.y * .74, deep = smoothstep(-.25, -.6, ndl) + (1. - smoothstep(-.35, -.2, N.y)) * .6;
   float lamp = fx > 2.5 ? 1. : fx > .5 && fx < 1.5 ? step(.9, vCol.r) * step(.78, vCol.g) * step(vCol.b, .66) : 0.;   /* lit windows are not darkened at night */
-  vec3 base = vCol * mix(uTint, vec3(1.), lamp), col = base * (.965 + n1 * .07);
+  vec3 base = vCol * mix(uTint, vec3(1.), max(lamp, uRest * .5)), col = base * (.965 + n1 * .07);
   float ink = 0.;
   if (fx < .5) {
     col = mix(col * uShade * 1.06, col, lit);
@@ -132,7 +132,8 @@ S.sky = (lo, hi, o = {}) => {
 
 /* how far night has fallen on a place, 0 to 1. Only places with H.night darken */
 const DAY = C('#ffffff'), DARK = C('#6673b4'), NLO = C('#4a5a9c'), NHI = C('#1d2350');
-S.nightfall = H => { const k = H.night || 0, u = H.sky.material.uniforms; U.uTint.value.copy(DAY).lerp(H.dark ? C(H.dark) : DARK, k); if (H.night === undefined) return; if (!H.lo) { H.lo = u.lo.value.clone(); H.hi = u.hi.value.clone(); } u.lo.value.copy(H.lo).lerp(NLO, k); u.hi.value.copy(H.hi).lerp(NHI, k); };
+const PAPER = C('#f6f1e4');
+S.nightfall = H => { U.uPaper.value.lerp(H.paper ? C(H.paper) : PAPER, .2); const k = H.night || 0, u = H.sky.material.uniforms; U.uTint.value.copy(DAY).lerp(H.dark ? C(H.dark) : DARK, k); if (H.night === undefined) return; if (!H.lo) { H.lo = u.lo.value.clone(); H.hi = u.hi.value.clone(); } u.lo.value.copy(H.lo).lerp(NLO, k); u.hi.value.copy(H.hi).lerp(NHI, k); };
 
 /* ---------- the pen pass ---------- */
 const PEN = `

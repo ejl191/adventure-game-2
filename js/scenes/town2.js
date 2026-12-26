@@ -26,7 +26,7 @@ S.scene('town2', {
   shots: { ...base.shots, owl: { p: [4.6, 4.2, 4.6], t: [8.0, 7.35, -2.45], f: 30 }, nightwide: { p: [-1.0, 1.9, 12.6], t: [-.4, 5.2, -6], f: 50 }, sitting: { p: [-3.4, 1.35, 6.4], t: [-2.9, .95, 2.3], f: 34 }, up: { p: [-2.7, 1.3, 7.0], t: [-1.0, 7.4, -12], f: 42 } },
   setup(c) {
     const n = dark(); c.add('crumb', 'crumb', { x: 3.4, z: 1.7, ry: -.2, scale: 1.16, pose: n ? 'nod' : 'mitts', mood: 'worried' }); if (n) c.ppl.crumb.shut = true;
-    if (n) { const p = c.add('pip', 'pip', { x: -3.1, z: 2.95, ry: .5, scale: 1.08, pose: 'doze' }); p.shut = true; p.fixed = true; p.pos.y = -.04; } else c.add('pip', 'pip', { x: -.35, z: 2.45, ry: .9, scale: 1.08, pose: 'cheer', mood: 'pleased' });
+    if (n) { const p = c.add('pip', 'pip', { x: -4.05, z: 2.5, ry: .55, scale: 1.08, pose: 'doze' }); p.shut = true; p.fixed = true; p.pos.y = -.04; } else c.add('pip', 'pip', { x: -.35, z: 2.45, ry: .9, scale: 1.08, pose: 'cheer', mood: 'pleased' });
     if (n) c.put('moon', S.moon({ up: true }), { x: 13.4, z: -40, y: 17.4, scale: 3.4 }); c.H.can.visible = true;
   },
   async enter(c, o) {
@@ -98,6 +98,6 @@ S.scene('post2', {
   ]
 });
 const sting = async c => {
-  const h = c.hero, q = c.ppl.quibble; h.g.visible = false; if (q) q.g.visible = false; c.quibStay = true; const d = c.add('draft', 'draft', { x: -4.2, z: .3, ry: 1.2, scale: 1.12 }); S.shot('sting'); S.fade(0, 1.6); await S.wait(1.4); await S.caption('In the sorting room, in the dark, somebody in a wide hat was looking for mistakes.', 3.6, true); await S.walk('draft', .55, -1.35); d.turn(PI - .5); await S.wait(.8); S.shot('sting2', .7); await S.wait(1.4); S.A.play('rub'); d.pose = 'rub'; const b = [1.0, 1.12, -2.55, -2]; c.bites = [b]; c.H.soft = .6; S.tween(4, (_, k) => { b[3] = -2 + 2.6 * k; }); S.wait(1.1).then(() => S.A.play('rub')); S.wait(2.2).then(() => S.A.play('rub')); await S.wait(2.4); await S.caption('They had found one. It was the last name on the bottom row.', 3.6, true); S.A.play('sting'); await S.wait(1.2); await S.fade(1, 1.4); await S.theEnd();
+  const h = c.hero, q = c.ppl.quibble; h.g.visible = false; if (q) q.g.visible = false; c.quibStay = true; const d = c.add('draft', 'draft', { x: -4.2, z: .3, ry: 1.2, scale: 1.12 }); S.shot('sting'); S.fade(0, 1.6); await S.wait(1.4); const w = S.walk('draft', .55, -1.35); await S.caption('In the sorting room, in the dark, somebody in a wide hat was looking for mistakes.', 3.6, true); await w; d.turn(PI - .5); await S.wait(.8); S.shot('sting2', .7); await S.wait(1.4); S.A.play('rub'); d.pose = 'rub'; const b = [1.0, 1.12, -2.55, -2]; c.bites = [b]; c.H.soft = .6; S.tween(4, (_, k) => { b[3] = -2 + 2.6 * k; }); S.wait(1.1).then(() => S.A.play('rub')); S.wait(2.2).then(() => S.A.play('rub')); await S.wait(2.4); await S.caption('They had found one. It was the last name on the bottom row.', 3.6, true); S.A.play('sting'); await S.wait(1.2); await S.fade(1, 1.4); await S.theEnd();
 };
 }

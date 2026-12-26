@@ -44,9 +44,17 @@ Object.assign(S.items, {
   N: { name: 'A letter N', on: 'the N', desc: 'Small and slow, but it stretches.' },
   L: { name: 'A letter L', on: 'the L', desc: 'Dead straight. Done with a ruler. I don’t know what I’d want it for.' }
 });
+/* chapter three */
+Object.assign(S.icons, { dletter: svg(`<g ${B}><path d="M7 15 57 15 57 49 7 49Z" fill="#cfc4dd"/><path d="m8 16 24 19 24-19" fill="none"/><path d="M20 42h24" stroke-width="2.4"/><path d="M44 21h8v8h-8z" fill="#5d4a7a"/></g>`) });
+Object.assign(S.items, {
+  dletter: { name: 'A dead letter', on: 'the dead letter', desc: '“To whoever finds this. *Nobody in particular.*” That’s me, this morning.', act: 'Read it', run: c => S.readDead(c) },
+  M: { name: 'A letter M', on: 'the M', desc: 'It came off a lake. It’s *still* a bit pleased with itself.' },
+  T: { name: 'A letter T', on: 'the T', desc: 'A plain, tall T. It’s used to standing at the front.' },
+  H: { name: 'A letter H', on: 'the H', desc: 'H. As in Hattie. I’d know it anywhere, even if it doesn’t know me.' }
+});
 S.NO = {
   letter: ['It’s addressed to number four. I deliver to doors, not to that.', 'Wrong address.'], parcel: ['I ought to open it first.'], string: ['It doesn’t need tying up.', 'Save the string.'], tube: ['It’s the lid that wants opening.', 'The cap’s stuck. That won’t unstick it.'], can: ['It doesn’t need watering.', 'It’s wet enough.'],
   S: ['It doesn’t need an S. It’s only got one of itself.', 'I’d be making it plural for no reason.'], B: ['There’s no B in that. I checked.', 'It would only fall off.'], E: ['It’s spelled perfectly well without.', 'No E wanted there.'], pole: ['That doesn’t need measuring.', 'It’s straight. That isn’t. We’ll leave it there.'],
-  pencil: ['I’m not writing on that. It’s not mine.', '“If you’re going to *scribble* on things, I’m leaving.”'], bun: ['It’s a waste of a bun.', 'It hasn’t got a mouth.'], notice: ['It isn’t *that* that’s overdue.', 'I’d only be serving it on the wrong party.'], bucket: ['There’s nothing there to put in it.', 'It doesn’t need bailing out.'], inkb: ['No! It’d never come out.', '“Careful. That’s *relatives*.”'], sail: ['It’s a bit big for that.', 'It wants to be at *sea*.'], G: ['It doesn’t need a G.', 'I’d only make it sound as if it was clearing its throat.'], N: ['There’s no N in that.', 'It’s spelled quite well enough.'], L: ['No L wanted.', 'It’d look *corrected*.']
+  pencil: ['I’m not writing on that. It’s not mine.', '“If you’re going to *scribble* on things, I’m leaving.”'], bun: ['It’s a waste of a bun.', 'It hasn’t got a mouth.'], notice: ['It isn’t *that* that’s overdue.', 'I’d only be serving it on the wrong party.'], bucket: ['There’s nothing there to put in it.', 'It doesn’t need bailing out.'], inkb: ['No! It’d never come out.', '“Careful. That’s *relatives*.”'], sail: ['It’s a bit big for that.', 'It wants to be at *sea*.'], G: ['It doesn’t need a G.', 'I’d only make it sound as if it was clearing its throat.'], N: ['There’s no N in that.', 'It’s spelled quite well enough.'], L: ['No L wanted.', 'It’d look *corrected*.'], M: ['Mm. No.', 'It’s got quite enough *mmm* already.'], T: ['It doesn’t need a T.', 'I had mine at breakfast.'], H: ['No. That’s nearly *mine*.', 'It’d only make it breathe out.'], dletter: ['It’s not addressed to that.', 'It’s for me. I signed for it.']
 };
 }

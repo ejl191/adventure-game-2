@@ -68,7 +68,7 @@ S.Person = class {
     this.lk[0] = damp(this.lk[0], ly, 5, dt); this.lk[1] = damp(this.lk[1], lx, 5, dt); tg.head[1] += this.lk[0] * .62; tg.neck[1] += this.lk[0] * .3; tg.head[0] += this.lk[1] * .75;
     const K = this.snap ? 1e3 : 9; for (const n of N) { const c = this.cur[n], q = tg[n], k = /^(leg|shin|foot)/.test(n) ? K * 2 : K; for (let i = 0; i < 3; i++) c[i] = damp(c[i], q[i], k, dt); B[n].rotation.set(...c); }
     this.drop = damp(this.drop, drop, K, dt); B.hips.position.y = B.hips.userData.rest.y + this.drop * this.legK - .003 * (1 + br); this.snap = false;
-    if (B.sc1) { const f = st * (1 + w * 1.6); B.sc1.rotation.set(0, Math.sin(t * (1.9 + w * 3)) * .14 * f, Math.sin(t * 1.4) * .1 * f + w * .1); B.sc2.rotation.set(0, Math.sin(t * (1.9 + w * 3) - 1) * .24 * f, Math.sin(t * 1.4 - .9) * .18 * f); }
+    if (B.sc1) { const f = st * (1 + w * 1.6); B.sc1.rotation.set(0, Math.sin(t * (1.9 + w * 3)) * .14 * f, Math.sin(t * 1.4) * .1 * f + w * .1 - (this.fy = damp(this.fy || 0, this.fly || 0, 8, dt)) * .75); B.sc2.rotation.set(0, Math.sin(t * (1.9 + w * 3) - 1) * .24 * f, Math.sin(t * 1.4 - .9) * .18 * f); }
     if (B.bag) B.bag.rotation.x = Math.sin(this.ph) * .12 * w;
     /* face */
     this.bl -= dt; let lid = 1; if (this.bl < .16) { lid = Math.max(.06, Math.abs(this.bl - .08) / .08); if (this.bl <= 0) this.bl = 1.6 + Math.random() * 3.6; } if (this.shut) lid = .06;

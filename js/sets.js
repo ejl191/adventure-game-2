@@ -64,6 +64,7 @@ const heldMap = S.heldMap = () => {
 
 /* what people hold */
 const PROPS = S.PROPS = {
+  cloth: k => { k.one(() => { k.lock([[0, .02, 0], [.05, -.1, .02], [.02, -.24, 0]], .07, .09, '#e9e3ee', { rs: 10 }); k.lock([[0, 0, .02], [-.07, -.12, .03], [-.08, -.2, .02]], .05, .06, '#e9e3ee'); }); },
   bun: k => { k.ball(0, -.02, 0, .13, '#a9623a', { s: [1.15, .72, 1.05] }); k.ball(0, .045, 0, .1, '#c9793a', { s: [1.1, .5, 1] }); for (let i = 0; i < 5; i++) k.ball(Math.cos(i * 1.4) * .06, .088, Math.sin(i * 1.4) * .05, .011, '#fff3d2', { fx: 1, seg: 6, hs: 5 }); },
   letter: k => { k.box(0, -.1, 0, .3, .2, .014, '#fffaf0', { j: .002 }); k.tube([[-.14, .09, .012], [0, -.01, .014], [.14, .09, .012]], .006, INK, { fx: 1, rs: 5 }); k.box(.1, -.07, .01, .045, .05, .008, RED, { fx: 1, j: 0 }); },
   parcel: k => { k.box(0, -.09, 0, .5, .2, .32, '#d9a55c', { j: .004 }); k.box(0, -.094, 0, .05, .212, .33, CREAM, { j: 0 }); k.box(0, -.094, 0, .51, .212, .05, CREAM, { j: 0 }); },
@@ -161,6 +162,7 @@ sets.post = () => {
     /* the door to the square, standing open on a bright morning */
     k.at(-6.1, 0, .55, .12 + PI / 2, () => { k.arch(0, 0, .0, 1.7, 2.75, .12, CREAM); k.arch(0, 0, .06, 1.42, 2.6, .08, '#cfe9e2', { fx: 1 }); }); k.at(-5.85, 0, -.35, .5, () => { k.arch(.66, 0, 0, 1.36, 2.56, .07, '#2f8079'); k.ball(1.16, 1.2, .1, .05, BRASS); });
   }));
+  if (S.is('E')) { const k = new S.Kit(9), x = -4.05 + 8.5 * .44, y = 1.12 + 3 * .43 + .025; k.box(x, y, -2.6, .39, .38, .03, '#6b4038', { j: 0 }); for (let q = 0; q < 3; q++) k.box(x - .1 + q * .08, y, -2.57, .03, .26, .03, ['#fffaf0', '#f3c9a8', '#cfe0e6'][q], { rz: -.1, j: .002 }); g.add(k.mesh(S.mat())); }
   /* the hands of the clock, and whose pigeonhole is whose */
   const [hr, mn] = { 1: [9, 4], 2: S.is('night') ? [11, 20] : [10, 30], 3: S.is('nine') ? [9, 0] : [8, 59], 4: [9, 0] }[S.state.ch || 1], hand = (w, h, a, z) => { const k = new S.Kit(2); k.box(0, 0, 0, w, h, .012, INK, { fx: 1, j: 0 }); const m = k.mesh(S.mat({ fin: 1 })); m.position.set(-1.4, 4.33, z); m.rotation.z = -a; g.add(m); return m; }; H.hands = [hand(.035, .2, (hr + mn / 60) * PI / 6, -2.99), hand(.024, .28, mn * PI / 30, -2.985)];
   const nk = new S.Kit(6); nk.box(0, -.05, 0, .4, .13, .02, '#fffaf0', { j: .002 }); nk.word(0, -.03, .012, 'H VOLE', .115, .01, INK, { fx: 1 }); H.name = nk.mesh(S.mat({ side: T.DoubleSide })); H.name.position.set(1.0, 1.1, -2.57); g.add(H.name);

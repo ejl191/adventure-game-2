@@ -54,7 +54,11 @@ const heldMap = S.heldMap = () => {
   const f = (u, v) => [u * W, v * H, -.05 * Math.cos(u * 3.4) + Math.max(0, Math.abs(u) - .4) * -.5];
   for (let j = 0; j <= 4; j++) for (let i = 0; i <= n; i++) { P.push(...f(i / n - .5, j / 4 - .5)); N.push(0, 0, 1); }
   for (let j = 0; j < 4; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; I.push(a, a + 1, a + n + 2, a, a + n + 2, a + n + 1); }
-  k.raw(P, N, I, '#fff8e2', new T.Matrix4()); for (const s of [-1, 1]) k.cyl(s * W * .5, 0, -.07, .028, .028, H * 1.06, '#f3e2b8', { mid: true, seg: 12 });
+  k.raw(P, N, I, '#fff8e2', new T.Matrix4());
+  /* what is drawn on it, on the side she reads, with a hole where a street should be */
+  const on = (u, v) => { const [x, y, z] = f(u, v); return [x, y, z + .006]; }, blot = (u, v, r, c, sd) => { const q = S.rng(sd), p = [], ip = [], [cx, cy, cz] = on(u, v); p.push(cx, cy, cz); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2, R = r * (.8 + q() * .4); p.push(...on(u + Math.cos(a) * R, v + Math.sin(a) * R * 1.5)); ip.push(0, i + 1, (i + 1) % 12 + 1); } k.raw(p, p.map((_, i) => i % 3 === 2 ? 1 : 0), ip, c, new T.Matrix4()); };
+  blot(-.3, .2, .11, '#9cc08a', 3); blot(-.12, .3, .07, '#9cc08a', 5); blot(-.32, -.22, .13, '#7cc7c0', 8); blot(.1, -.28, .08, '#e9c98f', 4); for (const [u, v, c] of [[-.08, .02, RED], [-.02, .06, '#4a6b96'], [.03, 0, RED], [-.05, -.1, '#4a6b96']]) blot(u, v, .02, c, 2);
+  k.tube([[-.42, .02], [-.24, -.04], [-.1, .1], [.02, .12], [.12, .06]].map(q => on(...q)), .005, INK, { fx: 1, rs: 4 }); for (let i = 0; i < 6; i++) k.tube([on(-.26 + i * .06, .02 - i * .035), on(-.235 + i * .06, .01 - i * .035)], .006, RED, { fx: 1, rs: 4 }); for (const s of [-1, 1]) k.cyl(s * W * .5, 0, -.07, .028, .028, H * 1.06, '#f3e2b8', { mid: true, seg: 12 });
   const m = k.mesh(S.mat({ fin: 1, rest: 1, side: T.DoubleSide })); return m;
 };
 
@@ -65,24 +69,24 @@ const PROPS = {
   tube: k => { k.cyl(0, 0, 0, .075, .075, .62, '#33507a', { rz: PI / 2, mid: true, seg: 18 }); for (const s of [-1, 1]) k.cyl(s * .33, 0, 0, .088, .088, .09, BRASS, { rz: PI / 2, mid: true, seg: 18 }); k.ball(.27, -.06, .05, .035, INK, { fx: 1 }); k.ball(.24, -.1, .05, .02, INK, { fx: 1 }); },
   pretzel: k => S.pretzel(k, 0, -.06, 0, .3)
 };
-S.prop = id => { const k = new S.Kit(3); PROPS[id](k); return k.mesh(S.mat({ fin: 1, rest: 1, side: T.DoubleSide })); };
+S.prop = id => { const k = new S.Kit(3); PROPS[id](k); const m = k.mesh(S.mat({ fin: 1, rest: 1, side: T.DoubleSide })); if (id === 'pretzel') m.rotation.set(1.35, 0, .1); return m; };
 
 /* ---------- the town, with a bite out of it ---------- */
 /* number four, Folding Lane: a door hung upside down, a chimney that leans away from the bell, and a pretzel */
 const four = (k, x, y, z, s, rz) => k.at(x, y, z, 0, () => k.one(() => { k.box(.12, -.5, 0, .16, 1, .1, BRASS, { fx: 1, j: 0 }); k.box(-.06, -.18, 0, .62, .15, .1, BRASS, { fx: 1, j: 0 }); k.box(-.16, .14, 0, .15, .68, .1, BRASS, { fx: 1, j: 0, rz: -.62 }); }), s, 0, rz);
-const pretzel = S.pretzel = (k, x, y, z, s, o = {}) => k.at(x, y, z, o.ry || 0, () => { k.one(() => k.tube([[.06, -.34, .05], [-.2, -.12, .02], [-.46, .16, 0], [-.4, .42, 0], [-.12, .42, 0], [0, .2, .02], [.0, .2, .02], [.12, .42, 0], [.4, .42, 0], [.46, .16, 0], [.2, -.12, -.02], [-.06, -.34, -.03]].map((q, i) => i === 6 ? [.02, .14, .02] : q), .085, '#c9793a', { seg: 60, rs: 10 })); for (let i = 0; i < 9; i++) { const a = i * 2.4; k.ball(Math.cos(a) * .4, .22 + Math.sin(a) * .2, .08, .018, '#fffdf4', { fx: 1, seg: 7, hs: 5 }); } }, s);
+const pretzel = S.pretzel = (k, x, y, z, s, o = {}) => k.at(x, y, z, o.ry || 0, () => { k.one(() => k.tube([[-.3, -.33, .1], [-.14, -.14, .09], [.02, .06, .05], [.17, .3, 0], [.36, .44, 0], [.54, .32, 0], [.54, .06, 0], [.36, -.24, 0], [0, -.4, 0], [-.36, -.24, 0], [-.54, .06, 0], [-.54, .32, 0], [-.36, .44, 0], [-.17, .3, 0], [-.02, .06, -.05], [.14, -.14, .05], [.3, -.33, .1]], .075, '#c9793a', { seg: 90, rs: 10 })); for (let i = 0; i < 9; i++) { const a = i * 2.4; k.ball(Math.cos(a) * .47, .02 + Math.sin(a) * .36, .075, .018, '#fffdf4', { fx: 1, seg: 7, hs: 5 }); } }, s);
 const bakery = S.bakery = k => {
-  house(k, { w: 3.9, d: 3.9, floors: 2, fh: 2.15, wall: '#8fbcae', roof: '#b85a4e', beams: '#54486a', shut: '#e9a24c', flower: '#fbf3dc', door: true, seed: 4, wins: 2, lit: .2, bare: true });
+  house(k, { w: 3.9, d: 3.9, floors: 2, fh: 2.15, wall: '#8fbcae', roof: '#b85a4e', beams: '#54486a', shut: '#e9a24c', door: true, seed: 4, wins: 2, lit: .2, bare: true });
   k.at(.85, 0, 1.98, 0, () => { k.arch(0, 0, -.02, 1.3, 2.16, .1, CREAM); k.arch(0, 0, .04, 1.02, 1.98, .08, '#c96f4a'); for (const q of [-.24, 0, .24]) k.box(q, .1, .11, .02, 1.5, .02, '#c96f4a', { j: 0 }); k.ball(.35, 1.15, .16, .045, BRASS); k.box(0, .16, .12, .42, .12, .04, BRASS, { j: 0 }); k.box(0, .2, .145, .3, .035, .02, INK, { fx: 1, j: 0 }); four(k, 0, 1.45, .13, .3, PI); k.box(0, -.02, .3, 1.4, .14, .55, '#b9b6c6'); });
   window_(k, -.85, .66, 1.96, 1.2, 1.1, { lit: true }); for (let i = 0; i < 4; i++) k.ball(-1.25 + i * .27, .78, 2.1, .13, ['#d99a4e', '#c9793a'][i % 2], { s: [1.15, .75, .8] }); for (let i = 0; i < 6; i++) k.box(-.85 + (i - 2.5) * .27, 1.93, 2.4, .272, .07, .95, i % 2 ? CREAM : '#e9a24c', { rx: .42, j: .004 });
   k.box(0, 2.36, 2.24, 3.3, .56, .1, '#54486a');
-  k.tube([[1.62, 3.3, 2.0], [1.62, 3.36, 2.5], [1.62, 3.3, 2.75]], .035, INK); for (const q of [-.2, .2]) k.tube([[1.62 + q, 3.26, 2.72], [1.62 + q * 1.3, 2.98, 2.74]], .014, INK, { rs: 5 }); k.tube([[1.38, 3.3, 2.72], [1.86, 3.3, 2.72]], .025, INK); pretzel(k, 1.62, 2.62, 2.74, .92);
+  k.tube([[1.98, 3.3, 2.0], [1.98, 3.36, 2.5], [1.98, 3.3, 2.75]], .035, INK); for (const q of [-.2, .2]) k.tube([[1.98 + q, 3.26, 2.72], [1.98 + q * 1.3, 2.98, 2.74]], .014, INK, { rs: 5 }); k.tube([[1.74, 3.3, 2.72], [2.22, 3.3, 2.72]], .025, INK); pretzel(k, 1.98, 2.62, 2.74, .92);
   /* the chimney has its fingers in its ears */
   k.at(1.0, 4.7, .2, 0, () => { for (let i = 0; i < 5; i++) k.at(.09 * i * i * .55 + .05 * i, i * .52, 0, 0, () => { k.box(0, 0, 0, .74 - i * .02, .56, .74 - i * .02, i % 2 ? '#d39178' : '#c98a72', { j: .02 }); }, 1, 0, -.09 * i); k.at(1.32, 2.5, 0, 0, () => { k.box(0, 0, 0, .9, .16, .86, '#a96a5a'); for (const q of [-.18, .18]) k.cyl(q, .16, 0, .13, .1, .34, '#d9a184', { seg: 12 }); }, 1, 0, -.48); });
 };
 const SIGN = { size: .46, y: 2.45, z: 2.3 };
 /* the letters over the bakery window, apart from its E, which goes in by hand */
-S.bakerySign = () => { const w = S.letters('BAKERY', SIGN.size, .04, BRASS, { mat: S.mat() }); w.position.set(0, SIGN.y, SIGN.z); w.L[3].m.visible = S.is('E'); return w; };
+S.bakerySign = mat => { const w = S.letters('BAKERY', SIGN.size, .04, BRASS, { mat: mat || S.mat() }); w.position.set(-.28, SIGN.y, SIGN.z); w.L[3].m.visible = S.is('E'); return w; };
 sets.town = () => {
   const g = new T.Group(), H = { g };
   g.add(kept('town', 12, k => {
@@ -100,11 +104,11 @@ sets.town = () => {
   k.at(5.9, 0, -1.9, -.42, () => bakery(k));
   house(k, { x: 2.7, z: -7.6, y: 1.5, ry: -.16, w: 2.6, d: 3, floors: 2, fh: 1.95, wall: '#f5e3bb', roof: '#6b5a86', shut: '#5f8f8a', beams: '#6b5a86', seed: 5, wins: 2, lit: .3 });
   /* hill town behind */
-  const far = [[-9.5, 2.4, -14, '#cfdcc8', '#7b8fb0'], [-6.4, 3.6, -15, '#f3d9a4', '#8a7fa8'], [-3.2, 4.6, -15.5, '#eab7a4', '#6f8fae'], [-.2, 5.3, -16, '#f7ecd0', '#a5788a'], [2.7, 4.7, -15.2, '#bcd3cc', '#7b8fb0'], [5.6, 3.8, -15, '#f3d9a4', '#a5788a'], [8.8, 2.8, -14.4, '#eab7a4', '#6f8fae'], [1.1, 7.9, -21.6, '#cfdcc8', '#a5788a'], [4.2, 7.3, -21, '#eab7a4', '#7b8fb0'], [7.2, 6, -20.5, '#f7ecd0', '#8a7fa8']];
+  const far = [[-9.5, 2.4, -14, '#cfdcc8', '#7b8fb0'], [-6.4, 3.6, -15, '#f3d9a4', '#8a7fa8'], [-3.2, 4.6, -15.5, '#eab7a4', '#6f8fae'], [2.7, 4.7, -15.2, '#bcd3cc', '#7b8fb0'], [5.6, 3.8, -15, '#f3d9a4', '#a5788a'], [8.8, 2.8, -14.4, '#eab7a4', '#6f8fae'], [1.1, 7.9, -21.6, '#cfdcc8', '#a5788a'], [4.2, 7.3, -21, '#eab7a4', '#7b8fb0'], [7.2, 6, -20.5, '#f7ecd0', '#8a7fa8']];
   far.forEach(([x, y, z, wall, roof], i) => house(k, { x, y, z, ry: k.rnd(-.35, .35), w: k.rnd(2.1, 2.7), d: 2.6, floors: 2, fh: 1.5, wall, roof, far: true, lit: .3, seed: i, jet: .1 }));
   k.ball(-.5, -3, -21, 13, '#a9c7a0', { s: [1.35, .85, .75], seg: 40, hs: 24 }); k.ball(-17, -5, -30, 14, '#b7d0bd', { s: [1.2, .9, .6], seg: 34 }); k.ball(17, -5, -31, 15, '#b7d0bd', { s: [1.2, .9, .6], seg: 34 });
   for (let i = 0; i < 26; i++) { const x = k.rnd(-11, 11), a = k.r(); k.one(() => { k.ball(x, 2.1 + (1 - Math.abs(x) / 12) * 3.4 + a * 1.3, -13 - a * 3, .55 + a * .3, '#7fae8b', { seg: 12, hs: 9 }); k.ball(x + .5, 1.9 + (1 - Math.abs(x) / 12) * 3.4 + a * 1.3, -12.8 - a * 3, .42, '#7fae8b', { seg: 12, hs: 9 }); }); }
-  k.at(-3.3, 7.2, -19.4, .1, () => { k.box(0, 0, 0, 1.9, 6.2, 1.9, '#f0d9b0', { taper: .9 }); k.box(0, 6.2, 0, 2.15, .3, 2.15, '#8a7fa8'); k.cyl(0, 5.2, .92, .62, .62, .12, CREAM, { rx: PI / 2, mid: true, seg: 26 }); k.box(0, 5.2, 1.02, .06, .46, .03, INK, { fx: 1 }); k.box(.13, 5.17, 1.02, .3, .06, .03, INK, { fx: 1 }); k.cyl(0, 6.5, 0, 1.45, .06, 2.7, '#4f6f95', { seg: 8 }); k.ball(0, 9.3, 0, .15, BRASS); });
+  k.at(-.55, 4.5, -13.4, .06, () => { k.box(0, 0, 0, 1.9, 6.2, 1.9, '#f0d9b0', { taper: .9 }); k.box(0, 6.2, 0, 2.15, .3, 2.15, '#8a7fa8'); k.cyl(0, 5.2, .92, .62, .62, .12, CREAM, { rx: PI / 2, mid: true, seg: 26 }); k.box(0, 5.2, 1.02, .06, .46, .03, INK, { fx: 1 }); k.box(.13, 5.17, 1.02, .3, .06, .03, INK, { fx: 1 }); k.cyl(0, 6.5, 0, 1.45, .06, 2.7, '#4f6f95', { seg: 8 }); k.ball(0, 9.3, 0, .15, BRASS); }, .56);
   /* street furniture */
   lamp(k, -2.75, -.2); pot(k, -4.35, 0, .95, 1.1, '#f08a8a'); pot(k, -7.1, 0, 2.15, 1.35, '#fbf3dc'); pot(k, 4.05, 0, .55, 1, '#f0b04a');
   k.at(-3.25, 0, 2.3, .35, () => { k.box(0, 0, 0, .8, .62, .66, '#c08a5c'); for (const q of [-.3, .3]) k.box(q, 0, .34, .1, .62, .04, '#a8744a'); k.box(.05, .62, -.02, .62, .44, .52, '#d29d6c', { ry: .2 }); k.box(0, .05, .35, .55, .1, .03, '#a8744a'); k.box(.08, 1.06, 0, .36, .2, .3, CREAM, { ry: -.3 }); k.tube([[-.1, 1.15, .17], [.08, 1.27, .0], [.24, 1.15, -.16]], .012, '#c25a4a'); });
@@ -236,7 +240,8 @@ sets.ridge = () => {
   H.bridge = kept('bridge', 14, k => { const x0 = GAP[0] - .5, x1 = GAP[1] + .5, h = x => H.floor(x, 2.4), Wd = 1.9; for (let i = 0; i < 16; i++) { const x = lerp(x0, x1, (i + .5) / 16), a = Math.atan2(h(x + .1) - h(x - .1), .2); k.box(x, h(x) - .12, 2.4, (x1 - x0) / 16 + .02, .12, Wd, i % 2 ? '#d99f6a' : '#c98a5c', { rz: a, j: .012 }); } for (const s of [-1, 1]) { const z = 2.4 + s * (Wd / 2 - .06); k.tube(Array.from({ length: 9 }, (_, i) => { const x = lerp(x0, x1, i / 8); return [x, h(x) + .72, z]; }), .05, RED); k.tube(Array.from({ length: 9 }, (_, i) => { const x = lerp(x0, x1, i / 8); return [x, h(x) + .4, z]; }), .028, '#c98a5c'); for (let i = 0; i < 8; i++) { const x = lerp(x0 + .1, x1 - .1, i / 7); k.box(x, h(x) - .1, z, .09, .94, .09, RED, { j: .005 }); if (i % 7 === 0) k.ball(x, h(x) + .92, z, .09, BRASS); } k.tube(Array.from({ length: 9 }, (_, i) => { const x = lerp(x0 + .5, x1 - .5, i / 8), t = (i / 8 - .5) * 2; return [x, -.1 - t * t * 1.3, z]; }), .09, '#8a5a48'); } }); H.bridge.visible = up; g.add(H.bridge);
   H.word = S.letters('BRIDGE', 1.3, .3, '#f2c765', { wonk: .1, seed: 6 }); H.word.position.set(-2.9, y(-2.9, .3), .3); H.word.rotation.y = .06; g.add(H.word); H.word.L[0].m.visible = up;
   /* number four: there already, and blank until somebody draws it */
-  const plot = H.plot = new T.Group(); plot.position.set(8.3, .1, -1.0); plot.rotation.y = -.34; plot.scale.setScalar(.8); const bk = kept('bakery', 12, k => bakery(k)); plot.add(bk); H.sign = S.bakerySign(); plot.add(H.sign); g.add(plot); if (!S.is('drawn')) H.sign.visible = false;
+  const plot = H.plot = new T.Group(); plot.position.set(8.3, .1, -1.0); plot.rotation.y = -.34; plot.scale.setScalar(.8); const bk = kept('bakery', 12, k => bakery(k), { own: true }), M = H.ink = bk.material; M.uniforms.uFin.value = S.is('E') ? -3 : -2.56;   /* no more than ink until its name is right */
+  plot.add(bk); H.sign = S.bakerySign(M); plot.add(H.sign); g.add(plot); if (!S.is('drawn')) H.sign.visible = false;
   return Object.assign(H, { sky: S.sky('#f3dcd2', '#a9a6d0', { lines: .8, far: 40 }), sun: [-.62, .66, .55], centre: [1, 1, -3], span: 14, near: 1, far: 110, soft: 3.4, base: 1, hole: [[12.6, 1.5, -.6, 6.4, -8], [25, 5, -16, 15.5, 12]] });
 };
 }

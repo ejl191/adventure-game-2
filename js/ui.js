@@ -18,10 +18,10 @@ S.say = async (who, text, face) => {
   let open = true; if (p) { p.talking = true; S.wait(Math.max(.8, text.length * .045)).then(() => { if (open) p.talking = false; }); }
   await untilTap(200); open = false; if (p) p.talking = false; S.A.hush(); $('talk').hidden = true;
 };
-S.caption = async (text, hold) => { const e = $('caption'); lean(e, text); e.classList.add('on'); if (S.log) S.log.push('> ' + text); if (hold) await S.wait(hold); else await untilTap(600); e.classList.remove('on'); await S.wait(.25); };
+S.caption = async (text, hold, low) => { const e = $('caption'); lean(e, text); e.classList.toggle('low', !!low); e.classList.add('on'); if (S.log) S.log.push('> ' + text); if (hold) await S.wait(hold); else await untilTap(600); e.classList.remove('on'); await S.wait(.25); };
 S.choose = opts => new Promise(r => {
-  const b = $('choices'); b.replaceChildren(); b.classList.toggle('two', opts.length > 4);
-  opts.forEach((o, i) => { const e = document.createElement('button'); e.type = 'button'; lean(e, o.q); if (o.old) e.className = 'old'; if (o.bye) e.className = 'bye'; e.onclick = () => { S.A.play('tap'); b.hidden = true; r(i); }; b.append(e); }); b.hidden = false;
+  const b = $('choices'); b.replaceChildren(); b.classList.toggle('two', opts.length > 3);
+  opts.forEach((o, i) => { const e = document.createElement('button'), t = document.createElement('span'); e.type = 'button'; lean(t, o.q); e.append(t); if (o.old) e.className = 'old'; if (o.bye) e.className = 'bye'; e.onclick = () => { S.A.play('tap'); b.hidden = true; r(i); }; b.append(e); }); b.hidden = false;
   if (S.autoPick) S.wait(.05).then(() => { const i = S.autoPick(opts); if (i !== undefined && !b.hidden) { b.hidden = true; r(i); } });
 });
 /* a card between chapters */
@@ -29,14 +29,14 @@ S.card = async (a, b, sec = 3.4) => { const e = $('card'); $('ca').textContent =
 let toastN = 0; S.toast = (t, icon, sec = 2.4) => { const e = $('toast'), n = ++toastN; e.replaceChildren(); if (icon && S.icons[icon]) { const i = document.createElement('span'); i.innerHTML = S.icons[icon]; e.append(i); } e.append(t); e.classList.add('on'); S.wait(sec).then(() => { if (n === toastN) e.classList.remove('on'); }); };
 
 /* ---------- satchel ---------- */
-const word = v => (typeof v === 'function' ? v() : v), low = t => (/^(The [A-Z]|A [A-Z]$|Aunt)/.test(t) ? t.replace(/^The /, 'the ').replace(/^A /, 'a ') : t[0].toLowerCase() + t.slice(1));
+const word = v => (typeof v === 'function' ? v() : v);
 S.itemName = i => word(S.items[i].name); S.itemDesc = i => word(S.items[i].desc);
 /* two things from the satchel that go together: S.mix['a+b'] = script or function */
 S.mix = {}; const mix = (a, b) => S.mix[a + '+' + b] || S.mix[b + '+' + a];
 S.has = i => S.state.inv.includes(i);
 S.give = (i, quiet) => { if (!S.has(i)) S.state.inv.push(i); if (!quiet) { S.A.play('get'); S.toast(S.itemName(i), i); } UI.drawBag(); };
 S.take = i => { S.state.inv = S.state.inv.filter(q => q !== i); if (UI.held === i) UI.hold(null); UI.drawBag(); };
-UI.hold = i => { UI.held = i; $('using').hidden = !i; if (i) { const it = S.items[i], t = document.createElement('b'), d = document.createElement('small'), a = $('uact'); t.textContent = 'Use ' + low(S.itemName(i)) + ' on…'; d.textContent = S.itemDesc(i); $('utext').replaceChildren(t, d); a.hidden = !it.act; if (it.act) { a.textContent = it.act; a.onclick = () => { S.A.play('tap'); UI.hold(null); if (!S.busy) S.run(c => S.does(it.run, c)); }; } $('toast').classList.remove('on'); } UI.drawBag(); };
+UI.hold = i => { UI.held = i; $('using').hidden = !i; if (i) { const it = S.items[i], t = document.createElement('b'), d = document.createElement('small'), a = $('uact'); t.textContent = 'Use ' + it.on + ' on…'; d.textContent = S.itemDesc(i); $('utext').replaceChildren(t, d); a.hidden = !it.act; if (it.act) { a.textContent = it.act; a.onclick = () => { S.A.play('tap'); UI.hold(null); if (!S.busy) S.run(c => S.does(it.run, c)); }; } $('toast').classList.remove('on'); } UI.drawBag(); };
 UI.drawBag = () => {
   const b = $('items'); b.replaceChildren(); for (const id of S.state.inv) { if (!S.items[id]) continue; const e = document.createElement('button'); e.type = 'button'; e.dataset.item = id; e.setAttribute('aria-label', S.itemName(id)); if (id === UI.held) e.className = 'sel'; e.innerHTML = S.icons[id] || '';
     e.onclick = () => { S.A.play('tap'); const m = UI.held && UI.held !== id && mix(UI.held, id); if (m && !S.busy) { UI.hold(null); UI.bag(false); S.run(c => S.does(m, c)); return; } if (UI.held === id) { UI.hold(null); $('idesc').textContent = ''; return; } UI.hold(id); UI.bag(false); }; b.append(e); }
@@ -58,7 +58,7 @@ UI.hud = on => { $('hud').hidden = !on; if (!on) { UI.bag(false); UI.closeVerbs(
 const el = (t, o = {}, ...c) => { const e = Object.assign(document.createElement(t), o); e.append(...c); return e; };
 UI.menu = () => {
   const m = $('menu'), b = $('mbox'), close = () => { m.hidden = true; S.paused = false; S.saveSettings(); }; S.paused = true; m.hidden = false; b.replaceChildren(); b.scrollTop = 0; UI.closeVerbs();
-  const G = !S.inTitle && S.goal ? S.goal() : null, cat = S.is('quibble'); b.append(el('h2', { textContent: S.inTitle ? 'Settings' : 'To do' })); if (G) b.append(el('p', { textContent: G.text })); const hint = el('p', { className: 'hint', hidden: true }); if (G) b.append(hint);
+  const G = !S.inTitle && S.goal ? S.goal() : null, cat = S.is('quibble'), x = el('button', { type: 'button', className: 'act go', id: 'mClose', textContent: S.inTitle ? 'Done' : 'Keep playing' }); x.onclick = close; b.append(el('header', {}, el('h2', { textContent: S.inTitle ? 'Settings' : 'To do' }), x)); if (G) b.append(el('p', { textContent: G.text })); const hint = el('p', { className: 'hint', hidden: true }); if (G) b.append(hint);
   if (!S.inTitle && S.facts) { const F = S.facts(); if (F.length) b.append(el('ul', {}, ...F.map(f => el('li', { textContent: f })))); }
   const row = (l, c) => el('label', {}, l, c), range = (k, id) => { const r = el('input', { type: 'range', min: 0, max: 1, step: .05, value: S.settings[k], id }); r.oninput = () => { S.settings[k] = +r.value; S.A.levels(); }; r.onpointerdown = e => { if (!S.view.turned) return; e.preventDefault(); const set = ev => { const q = r.getBoundingClientRect(); r.value = S.clamp((ev.clientY - q.top) / q.height); r.oninput(); }; set(e); r.setPointerCapture(e.pointerId); r.onpointermove = set; r.onpointerup = r.onpointercancel = () => { r.onpointermove = null; }; }; return r; };
   if (G) { const a = el('button', { type: 'button', className: 'act', textContent: cat ? 'Ask Quibble for a hint' : 'Think it over' }); a.onclick = () => { const k = 'hint_' + G.id, n = Math.min(S.val(k) || 0, G.hints.length - 1); hint.textContent = cat ? '“' + G.hints[n] + '”' : G.hints[n]; hint.hidden = false; S.set(k, n + 1); a.textContent = n + 1 >= G.hints.length ? (cat ? 'That’s all he’ll say' : 'That’s all I’ve got') : 'And?'; b.scrollTop = 0; }; b.append(a); }
@@ -67,7 +67,7 @@ UI.menu = () => {
   const seg = (label, key, vals, after) => { const B = el('button', { type: 'button', className: 'act quiet', id: 's_' + key }), show = () => { B.textContent = (vals.find(v => v[0] === S.settings[key]) || vals[0])[1]; }; show(); B.onclick = () => { const i = vals.findIndex(v => v[0] === S.settings[key]); S.settings[key] = vals[(i + 1) % vals.length][0]; show(); after(); }; return row(label, B); };
   b.append(seg('Text size', 'text', [[1, 'Normal'], [1.15, 'Large'], [1.3, 'Larger'], [.9, 'Small']], UI.textSize), seg('Picture', 'quality', [['auto', 'Automatic'], ['2', 'Best'], ['1', 'Balanced'], ['0', 'Fast']], () => S.fit(true)));
   if (!S.inTitle) { const q = el('button', { type: 'button', className: 'act quiet', textContent: 'Save and leave' }); q.onclick = () => { if (!S.busy) S.save(); close(); S.toTitle(); }; b.append(q); }
-  const x = el('button', { type: 'button', className: 'act go', id: 'mClose', textContent: S.inTitle ? 'Done' : 'Keep playing' }); x.onclick = close; b.append(x); m.onclick = e => { if (e.target === m) close(); };
+  m.onclick = e => { if (e.target === m) close(); };
 };
 UI.textSize = () => document.documentElement.style.setProperty('--ts', S.settings.text);
 UI.init = () => {

@@ -81,7 +81,7 @@ float strokes(float u, float a, float w, float gap){
 }
 void main(){
   vec3 N = normalize(vN); float face = gl_FrontFacing ? 1. : -1.; N *= face;
-  float f = uFin >= 0. ? uFin : finish(vW), fx = floor(vFx.y * 255. + .5);
+  float f = uFin >= 0. ? uFin : uFin < -1.5 ? min(finish(vW), -uFin - 2.) : finish(vW), fx = floor(vFx.y * 255. + .5);
   float n1 = texture2D(uNoise, vR.xz * .21 + vR.y * .17).r, n2 = texture2D(uNoise, vR.xy * .9 + vR.z * .5).g;
   float ndl = dot(N, uSun) + (n2 - .5) * .14, e = max(fwidth(ndl), .006), lit = smoothstep(.06 - e, .06 + e, ndl) * shadow(vW, N);
   vec3 an = abs(normalize(vRN)), p = vR; vec2 h = an.y > max(an.x, an.z) * 1.05 ? p.xz : an.x > an.z ? p.zy : p.xy;

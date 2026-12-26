@@ -13,15 +13,15 @@ S.icons = {
   pole: svg(`<g ${B}><path d="M14 52 46 8l6 4-32 44-9 3Z" fill="#fffdf4"/><path d="m22 41 6 4-7 9-6-4ZM36 21l7 4-8 11-6-4ZM46 8l6 4-3 5-7-4Z" fill="#e5452f"/></g>`)
 };
 S.items = {
-  letter: { name: 'Mr Crumb’s letter', desc: '“Mr B. Crumb, the Bakery, 4 Folding Lane.” It can’t be delivered until there’s a door to put it through.' },
-  parcel: { name: 'Parcel', desc: '“For Hattie Vole. Not to be delivered until she’s late.”', act: 'Open it', run: c => S.openParcel(c) },
-  string: { name: 'Good string', desc: 'First rule of the post: never waste good string.' },
-  tube: { name: 'Map case', desc: () => S.is('tubetried') ? 'The cap’s stuck fast with old, dry ink. Something in there knocked.' : 'Great-Aunt Ottoline’s map case. Something slides about when you tip it.', act: 'Open it', run: c => S.openTube(c) },
-  can: { name: 'Watering can', desc: 'Half full. It belongs to Mrs Frank’s geraniums.' },
-  S: { name: 'A letter S', desc: 'Tall, curly, and surprisingly light. It came off the woods.' },
-  B: { name: 'A letter B', desc: 'Second-hand. One careful owner.' },
-  E: { name: 'A letter E', desc: 'It fell out of a BE.' },
-  pole: { name: 'Measuring pole', desc: 'Red and white, dead straight. “O.V.” is scratched on it.' }
+  letter: { name: 'Mr Crumb’s letter', on: 'Mr Crumb’s letter', desc: '“Mr B. Crumb, the Bakery, 4 Folding Lane.” It can’t be delivered until there’s a door to put it through.' },
+  parcel: { name: 'Parcel', on: 'the parcel', desc: '“For Hattie Vole. Not to be delivered until she’s late.”', act: 'Open it', run: c => S.openParcel(c) },
+  string: { name: 'Good string', on: 'the string', desc: 'First rule of the post: never waste good string.' },
+  tube: { name: 'Map case', on: 'the map case', desc: () => S.is('tubetried') ? 'The cap’s stuck fast with old, dry ink. Something in there knocked.' : 'Great-Aunt Ottoline’s map case. Something slides about when you tip it.', act: 'Open it', run: c => S.openTube(c) },
+  can: { name: 'Watering can', on: 'the watering can', desc: 'Half full. It belongs to Mrs Frank’s geraniums.' },
+  S: { name: 'A letter S', on: 'the S', desc: 'Tall, curly, and surprisingly light. It came off the woods.' },
+  B: { name: 'A letter B', on: 'the B', desc: 'Second-hand. One careful owner.' },
+  E: { name: 'A letter E', on: 'the E', desc: 'It fell out of a BE.' },
+  pole: { name: 'Measuring pole', on: 'the measuring pole', desc: 'Red and white, dead straight. “O.V.” is scratched on it.' }
 };
 S.NO = {
   letter: ['It’s addressed to number four. I deliver to doors, not to that.', 'Wrong address.'], parcel: ['I ought to open it first.'], string: ['It doesn’t need tying up.', 'Save the string.'], tube: ['It’s the lid that wants opening.', 'The cap’s stuck. That won’t unstick it.'], can: ['It doesn’t need watering.', 'It’s wet enough.'],

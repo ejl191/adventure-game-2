@@ -38,7 +38,7 @@ const near = who => { const c = S.cur, d = c.def.close && c.def.close[who]; retu
 S.convCam = who => { const c = S.cur, v = c.conv, p = c.ppl[who]; if (!p || v.last === who) return; v.last = who; v.n++; if (who === 'quibble' && v.who !== who && !p.to) { const o = c.ppl[v.who]; p.faceTo(o.pos.x, o.pos.z, .62); p.look = o; } const n = near(who); if (n) return S.shot(n); const o = (v.who === who ? c.hero : c.ppl[v.who]) || c.hero; if (v.n % 6 === 1 && !near(v.who)) S.shot(S.two(c.hero, c.ppl[v.who])); else S.shot(S.one(p, { other: o, d: who === 'quibble' ? 2.3 : 0 })); };
 
 /* ---------- how much of a place is drawn: 0 to 1 ---------- */
-const spots = () => { const U = S.U, c = S.cur, H = c.H, a = c.amt, put = (L, n) => L.forEach((v, i) => { const q = n[i]; v.set(...(q || [0, 0, 0, -99])); }); U.uBase.value = H.base; U.uSoft.value = H.soft; put(U.uDraw.value, (H.draw || []).map(q => [q[0], q[1], q[2], Math.max(.01, S.lerp(q[3], q[4], a))])); put(U.uHole.value, [...H.hole.map(q => a > .995 && q[4] < 0 ? null : [q[0], q[1], q[2], S.lerp(q[3], q[4], a)]), ...(c.bites || [])]); };
+const spots = () => { const U = S.U, c = S.cur, H = c.H, a = c.amt; S.nightfall(H); const put = (L, n) => L.forEach((v, i) => { const q = n[i]; v.set(...(q || [0, 0, 0, -99])); }); U.uBase.value = H.base; U.uSoft.value = H.soft; put(U.uDraw.value, (H.draw || []).map(q => [q[0], q[1], q[2], Math.max(.01, S.lerp(q[3], q[4], a))])); put(U.uHole.value, [...H.hole.map(q => a > .995 && q[4] < 0 ? null : [q[0], q[1], q[2], S.lerp(q[3], q[4], a)]), ...(c.bites || [])]); };
 S.amt = (to, sec) => { const c = S.cur, a = c.amt; return S.tween(sec, (_, k) => { c.amt = S.lerp(a, to, k * k * (3 - 2 * k)); }); };
 
 /* ---------- scenes ---------- */
@@ -68,7 +68,7 @@ S.topics = async (list, bye = 'I’d better get on.') => { for (;;) { const L = 
    > words            a caption        ~1.5   wait       !bell   a sound
    =hattie reach      a pose           ^hattie -1 2      walk there          @main .8  go to a shot
    ?crumb hattie      look at somebody (or at nobody) */
-const WHO = { H: 'hattie', Q: 'quibble', F: 'frank', C: 'crumb', P: 'pip', L: 'legend', S: 'something', U: 'sun', D: 'draft' };
+const WHO = { H: 'hattie', Q: 'quibble', F: 'frank', C: 'crumb', P: 'pip', L: 'legend', S: 'something', U: 'sun', D: 'draft', O: 'ottoline', M: 'moon', G: 'goat', N: 'snail', K: 'lake', W: 'sow', E: 'everybody', B: 'owl' };
 S.play = async txt => {
   for (let l of txt.split('\n')) { l = l.trim(); if (!l) continue; const c = S.cur; let m;
     if ((m = /^([A-Z])(?:\((\w+)\))?: (.*)$/.exec(l))) await S.say(WHO[m[1]], m[3], m[2]); else if (l[0] === '>') await S.caption(l.slice(1).trim()); else if (l[0] === '~') await S.wait(+l.slice(1)); else if (l[0] === '!') S.A.play(l.slice(1));

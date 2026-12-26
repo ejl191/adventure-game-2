@@ -31,10 +31,17 @@ S.until = test => new Promise(res => { const off = S.onTick(() => { if (test()) 
 
 /* ---------- state ---------- */
 const KEY = 'unfinished-map.save.ch', SET = 'unfinished-map.settings.v1';
-S.LAST = 1; S.NUM = ['', 'one', 'two', 'three', 'four'];
-S.CHAPTERS = { 1: 'Chapter one: Number four, Folding Lane' };
-const START = { 1: ['town', {}, ['letter']] };
-S.fresh = (ch = 1) => ({ v: 1, ch, scene: START[ch][0], flags: Object.assign({}, START[ch][1]), inv: [...START[ch][2]], asked: {}, stamp: 0 });
+S.LAST = 4; S.NUM = ['', 'one', 'two', 'three', 'four'];
+S.CHAPTERS = { 1: 'Chapter one: Number four, Folding Lane', 2: 'Chapter two: Here be', 3: 'Chapter three: The first draft', 4: 'Chapter four: Signed' };
+/* how each chapter begins, whatever was done in the one before: scene, what has happened, what is in the satchel, and where the map button goes */
+const all = (...f) => Object.fromEntries(f.map(k => [k, 1])), ONE = all('quibble', 'map', 'insheet', 'wood', 'gotpole', 'isdone', 'B', 'inridge', 'need3', 'k_chimney', 'k_door', 'k_sign', 'drawn', 'E', 'done1', 'late', 'opened', 'tubetried', 'metcrumb', 'metpip', 'metsome', 'metsun', 'metlegend');
+const START = {
+  1: { scene: 'town', flags: {}, inv: ['letter'] },
+  2: { scene: 'town2', flags: { ...ONE, qs: 1.16 }, inv: ['pencil'], sheet: 'shore' },
+  3: { scene: 'town3', flags: { ...ONE, qs: 1.1 }, inv: ['pencil', 'L'], sheet: 'rough' },
+  4: { scene: 'post4', flags: { ...ONE, qs: .84 }, inv: ['pencil', 'L', 'M', 'T', 'H'], sheet: 'edge' }
+};
+S.fresh = (ch = 1) => { const q = START[ch], s = { v: 1, ch, scene: q.scene, flags: { ...q.flags }, inv: [...q.inv], asked: {}, stamp: 0 }; if (q.sheet) { s.place = q.scene; s.sheet = q.sheet; } return s; };
 S.state = S.fresh();
 S.is = f => !!S.state.flags[f];
 S.val = f => S.state.flags[f];
@@ -42,8 +49,14 @@ S.set = (f, v = 1) => { S.state.flags[f] = v; };
 /* the next of a few lines, going round */
 S.cyc = (k, L) => { const n = S.val(k) || 0; S.set(k, n + 1); return L[n % L.length]; };
 
+/* what to do next, for each chapter: S.goals[n] gives { id, text, hints } ; and what has been found out, for the menu */
+S.goals = {}; S.G = (id, text, ...hints) => ({ id, text, hints }); S.FACTS = {}; S.facts = () => { const f = S.FACTS[S.state.ch || 1]; return f ? f() : []; };
+
 S.settings = { music: .8, sound: .9, text: 1, quality: 'auto' };
 try { Object.assign(S.settings, JSON.parse(localStorage.getItem(SET) || '{}')); } catch (e) { /* private mode */ }
+/* chapters that have been finished on this phone, and so which can be begun */
+S.finished = ch => { const s = S.readSave(ch); return !!(s && s.flags.done) || !!(S.settings.done || {})[ch]; };
+S.finish = ch => { S.set('done'); S.settings.done = Object.assign({}, S.settings.done, { [ch]: 1 }); S.saveSettings(); };
 S.saveSettings = () => { try { localStorage.setItem(SET, JSON.stringify(S.settings)); } catch (e) { /* private mode */ } };
 
 const valid = d => d && d.v === 1 && typeof d.scene === 'string' && d.flags && Array.isArray(d.inv) && d.asked;

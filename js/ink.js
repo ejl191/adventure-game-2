@@ -86,7 +86,8 @@ void main(){
   float ndl = dot(N, uSun) + (n2 - .5) * .14, e = max(fwidth(ndl), .006), lit = smoothstep(.06 - e, .06 + e, ndl) * shadow(vW, N);
   vec3 an = abs(normalize(vRN)), p = vR; vec2 h = an.y > max(an.x, an.z) * 1.05 ? p.xz : an.x > an.z ? p.zy : p.xy;
   float a1 = h.x * .74 + h.y * .67, a2 = h.x * -.67 + h.y * .74, deep = smoothstep(-.25, -.6, ndl) + (1. - smoothstep(-.35, -.2, N.y)) * .6;
-  vec3 base = vCol * uTint, col = base * (.965 + n1 * .07);
+  float lamp = fx > 2.5 ? 1. : fx > .5 && fx < 1.5 ? step(.9, vCol.r) * step(.78, vCol.g) * step(vCol.b, .66) : 0.;   /* lit windows are not darkened at night */
+  vec3 base = vCol * mix(uTint, vec3(1.), lamp), col = base * (.965 + n1 * .07);
   float ink = 0.;
   if (fx < .5) {
     col = mix(col * uShade * 1.06, col, lit);
@@ -94,7 +95,7 @@ void main(){
     if (deep > .02) ink = max(ink, strokes(a2, a1, (1. - lit) * .55 * min(deep, 1.), 9.));
     ink = max(ink, strokes(a1, a2, lit * smoothstep(.34, .1, ndl) * .34, 10.));
     ink *= uHatch;
-  } else if (fx > 1.5) {
+  } else if (fx > 1.5 && fx < 2.5) {
     vec3 V = normalize(cameraPosition - vW), H = normalize(V + uSun); float s = dot(N, H) + (n2 - .5) * .03, g = max(fwidth(s), .002), r = 1. - max(dot(N, V), 0.);
     float band = smoothstep(.52, .56, r) * (1. - smoothstep(.74, .78, r)) * smoothstep(.0, .12, -N.x * .7 + N.y * .5 - .12);
     col = mix(vCol, uRim, band * .85); col = mix(col, uPaper, smoothstep(.965 - g, .965 + g, s));
@@ -103,7 +104,7 @@ void main(){
   float wash = smoothstep(.715, .735, f), rim = wash * (1. - smoothstep(.735, .80, f));
   if (uFin > .9) { wash = 1.; rim = 0.; }
   vec3 o = mix(bare, inked * (1. - rim * .16), wash);
-  oCol = vec4(o, 1.); oInfo = vec4(fx > .5 && fx < 1.5 ? vec2(.5) : normalize(vV).xy * face * .5 + .5, vFx.x, f);
+  oCol = vec4(o, 1.); oInfo = vec4((fx > .5 && fx < 1.5) || fx > 2.5 ? vec2(.5) : normalize(vV).xy * face * .5 + .5, vFx.x, f);
 }`;
 
 const base = { glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: FRAG };
@@ -128,6 +129,10 @@ S.sky = (lo, hi, o = {}) => {
       oCol = vec4(mix(mix(uPaper, uInk, l * .3 * smoothstep(.45, .6, f)), q, wash), 1.); oInfo = vec4(.5, .5, 0., f); }` });
   const q = new T.Mesh(g, m); q.renderOrder = -10; q.frustumCulled = false; q.userData.sky = true; q.onBeforeRender = (r, s, c) => { q.position.copy(c.position); q.updateMatrixWorld(); q.modelViewMatrix.multiplyMatrices(c.matrixWorldInverse, q.matrixWorld); }; return q;
 };
+
+/* how far night has fallen on a place, 0 to 1. Only places with H.night darken */
+const DAY = C('#ffffff'), DARK = C('#6673b4'), NLO = C('#4a5a9c'), NHI = C('#1d2350');
+S.nightfall = H => { const k = H.night || 0, u = H.sky.material.uniforms; U.uTint.value.copy(DAY).lerp(H.dark ? C(H.dark) : DARK, k); if (H.night === undefined) return; if (!H.lo) { H.lo = u.lo.value.clone(); H.hi = u.hi.value.clone(); } u.lo.value.copy(H.lo).lerp(NLO, k); u.hi.value.copy(H.hi).lerp(NHI, k); };
 
 /* ---------- the pen pass ---------- */
 const PEN = `

@@ -24,6 +24,9 @@ const POSE = {
   fold: { armL: [-.6, 0, .12], foreL: [-1.45, 0, -1.1], armR: [-.52, 0, -.12], foreR: [-1.5, 0, 1.1] },
   wind: { armR: [1.1, 0, -.5], foreR: [-1.2, 0, 0], armL: [-1.2, 0, .3], spine: [-.1, -.5, 0], legL: [-.4, 0, .05], legR: [.25, 0, -.05] },
   rub: { armR: [-1.7, 0, -.05], foreR: [-.35, 0, 0], armL: [.1, 0, .12], spine: [.04, .1, 0] },
+  sit: { legL: [-1.5, .08, .06], legR: [-1.5, -.08, -.06], shinL: [1.42, 0, 0], shinR: [1.42, 0, 0], armL: [-.5, 0, .12], armR: [-.5, 0, -.12], foreL: [-.75, 0, -.2], foreR: [-.75, 0, .2] },
+  doze: { legL: [-1.5, .1, .1], legR: [-1.5, -.1, -.1], shinL: [1.35, 0, 0], shinR: [1.35, 0, 0], armL: [-.35, 0, .12], armR: [-.35, 0, -.12], foreL: [-.6, 0, -.2], foreR: [-.6, 0, .2], head: [.42, .1, .2], spine: [.12, 0, .05] },
+  nod: { armL: [.02, 0, .12], armR: [.02, 0, -.12], head: [.42, 0, .14], spine: [.08, 0, .03] },
   talk1: { armR: [-.5, 0, -.3], foreR: [-1.25, 0, -.35] }, talk2: { armL: [-.5, 0, .35], foreL: [-1.2, 0, .3], armR: [-.4, 0, -.35], foreR: [-1.2, 0, -.3] }, talk3: { armL: [-.7, 0, .1], foreL: [-1.45, 0, -.4] }, talk4: { spine: [.05, .06, 0] }
 };
 
@@ -77,7 +80,7 @@ S.Person = class {
 };
 
 /* ---------- Quibble. He does not walk: he goes to ink, runs along the ground and stands up again ---------- */
-S.qsize = () => S.is('drawn') ? 1.2 : 1.36;
+S.qsize = () => S.val('qs') || (S.is('drawn') ? 1.2 : 1.36);
 const splat = () => { const k = new S.Kit(9), r = S.rng(21), p = []; for (let i = 0; i < 40; i++) { const a = i / 40 * PI * 2, R = .3 * (1 + .16 * Math.sin(a * 3 + 1) + .1 * Math.sin(a * 5) + (r() - .5) * .08); p.push([Math.cos(a) * R, Math.sin(a) * R * .8]); } k.shape(0, .012, 0, p, .022, INK, { rx: -PI / 2, fx: 1, seg: 1 }); for (const s of [-1, 1]) { k.ball(s * .075, .05, .06, .05, '#fffdf4', { fx: 1, s: [.9, 1, .9] }); k.ball(s * .07, .062, .1, .02, INK, { fx: 1 }); } return k.mesh(S.mat({ fin: 1 })); };
 S.Quibble = class {
   constructor(o = {}) {

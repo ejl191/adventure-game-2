@@ -3,7 +3,7 @@
 {
 const S = window.UM, L = 'letter';
 S.CLUE = { chimney: 'Pip says it leaned away from the big bell.', door: 'Upside-down door, says the round book.', sign: 'Mr Crumb’s hands twisted it out of string.' };
-S.facts = () => S.is('drawn') || !S.is('need3') ? [] : ['chimney', 'door', 'sign'].filter(k => S.is('k_' + k)).map(k => ({ chimney: 'Chimney', door: 'Door', sign: 'Sign' })[k] + ': ' + S.CLUE[k]);
+S.FACTS[1] = () => S.is('drawn') || !S.is('need3') ? [] : ['chimney', 'door', 'sign'].filter(k => S.is('k_' + k)).map(k => ({ chimney: 'Chimney', door: 'Door', sign: 'Sign' })[k] + ': ' + S.CLUE[k]);
 
 const crumb = async c => {
   S.meet('crumb'); if (!S.is('metcrumb')) { S.set('metcrumb'); await S.play('C(worried): Morning. You don’t happen to know what I’m *for*, do you?\nH: You’re Mr Crumb. You’re the baker.\nC(pleased): Baker. That’s a nice word. What does one do?\nH: You get up at four o’clock and bake the bread.\nC(worried): At *four*?\nC: No. No, I think I’d remember that.\nC: Only I’ve got these on, you see. Either I handle hot things, or I’ve lost a fight with a mattress.'); }

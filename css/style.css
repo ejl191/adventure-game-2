@@ -69,7 +69,8 @@ em{font-style:normal;font-weight:700}
 #title h1{font-size:clamp(46px,17.5vmin,82px);line-height:.86}#title h1 span{display:block;font-size:.5em;line-height:1}
 #tsub{margin:9px 0 14px;font-size:17px;line-height:1.25}
 #tbtns{display:flex;gap:9px;align-items:center;min-height:50px;flex-wrap:wrap}#tload::after{content:"";display:inline-block;width:1.4em;text-align:left;animation:dots 1.4s steps(1) infinite}@keyframes dots{25%{content:"."}50%{content:".."}75%{content:"..."}}
-#ui #tbtns button,#ui #endcard button{min-height:50px;padding:0 21px;font-size:22px}#ui #tbtns .go,#ui #endcard .go{background:var(--red);color:#fff}#ui #tbtns button:active{background:var(--yellow);color:var(--ink)}
+#ui #tbtns button,#ui #endcard button{min-height:50px;padding:0 21px;font-size:22px}#tlist{display:flex;gap:9px;flex-wrap:wrap}#ui #tlist button{min-width:64px;padding:0 13px}#ui #tlist button:disabled{background:var(--grey);color:#8a839a;border-color:#8a839a}
+#ui #tbtns .go,#ui #endcard .go{background:var(--red);color:#fff}#ui #tbtns button:active{background:var(--yellow);color:var(--ink)}
 #tturn{position:absolute;right:var(--gx);bottom:calc(14px + var(--pb));margin:0;background:var(--yellow);border:var(--line);border-radius:var(--r2);padding:6px 14px;display:none}#game.turned #tturn{display:block}
 #tshare{position:absolute;top:calc(12px + var(--pt));right:var(--gx);--claude-color:var(--ink);--claude-background:var(--paper);--claude-height:44px}
 #menu{position:absolute;inset:0;background:#1b1a2c8c;pointer-events:auto;display:grid;place-items:center}

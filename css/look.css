@@ -1,0 +1,45 @@
+@font-face{font-family:"Londrina Solid";font-weight:400;font-display:swap;src:url(../fonts/londrina-solid-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Londrina Solid";font-weight:900;font-display:swap;src:url(../fonts/londrina-solid-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Shantell Sans";font-weight:500;font-display:swap;src:url(../fonts/shantell-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Shantell Sans";font-weight:700;font-display:swap;src:url(../fonts/shantell-sans-latin-700-normal.woff2) format("woff2")}
+/* one drawn world, so one palette in light and dark */
+:root{color-scheme:light;--ink:#1b1a2c;--paper:#f6f1e4;--red:#d93a25;--ground:#f2c765}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--ground);color:var(--ink);font:500 16px/1.45 "Shantell Sans",system-ui,sans-serif;overflow:hidden;transition:background .3s}
+body[data-scene=town]{--ground:#e9a48d}body[data-scene=map]{--ground:#8fc9b8}body[data-scene=hattie]{--ground:#f2c765}body[data-scene=quibble]{--ground:#7cc7c0}
+header{display:flex;align-items:baseline;gap:12px;padding:12px 16px 10px}
+h1{margin:0;font:900 clamp(28px,8vw,40px)/1 "Londrina Solid",Impact,sans-serif}
+header p{margin:0;white-space:nowrap}
+main{position:relative;border-block:3px solid var(--ink);background:var(--paper)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:4px solid var(--red);outline-offset:-4px}
+#wait{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:24px;text-align:center;font-size:18px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:3px solid var(--ink)}
+button{font:400 19px/1.05 "Londrina Solid",Impact,sans-serif;color:var(--ink);background:var(--paper);border:0;min-height:48px;padding:6px 8px;cursor:pointer;touch-action:manipulation}
+nav button+button{border-left:3px solid var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}nav button:focus-visible{outline-offset:-5px}
+section{padding:14px 16px 16px;min-height:158px}
+section p{margin:10px 0 0;max-width:62ch}
+.row{display:flex;gap:8px}.row button{flex:1;border:2.5px solid var(--ink);border-radius:9px 13px 8px 12px/12px 8px 13px 9px;min-height:46px}
+.small{margin-top:8px;gap:6px}.small button{font-size:16px;min-height:44px;padding-inline:3px}
+.slide{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font:400 19px/1 "Londrina Solid",Impact,sans-serif}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input::-webkit-slider-runnable-track{height:12px;border:2.5px solid var(--ink);border-radius:8px;background:linear-gradient(90deg,var(--paper),var(--red))}
+input::-moz-range-track{height:8px;border:2.5px solid var(--ink);border-radius:8px;background:linear-gradient(90deg,var(--paper),var(--red))}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12.5px;border-radius:50%;border:3px solid var(--ink);background:#f3c84b}
+input::-moz-range-thumb{width:27px;height:27px;border-radius:50%;border:3px solid var(--ink);background:#f3c84b}
+dl{margin:0;display:grid;gap:8px}dl div{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:baseline}dt{font:900 24px/1 "Londrina Solid",Impact,sans-serif}dd{margin:0}
+/* wide enough for the words to sit beside the picture's own controls */
+@media (min-width:700px) and (min-height:501px){section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 28px;align-items:center;min-height:112px}section p{margin:0}section>div[data-note=hattie],section>div[data-note=quibble]{grid-column:1/-1}dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}[data-note=hattie]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 28px}.small{margin:0}[data-note=hattie] p{grid-column:1/-1}}
+/* a phone held sideways: the picture fills the screen */
+@media (orientation:landscape) and (max-height:500px){
+  body{display:block}main{position:fixed;inset:0;border:0}
+  header{position:fixed;z-index:1;top:0;left:0;padding:6px 16px 8px max(14px,env(safe-area-inset-left,0px));background:var(--paper);border:solid var(--ink);border-width:0 3px 3px 0;border-radius:0 0 12px}h1{font-size:23px}header p{display:none}
+  nav{position:fixed;z-index:1;left:0;bottom:0;width:min(52vw,470px);border:solid var(--ink);border-width:3px 3px 0 0;border-radius:0 12px 0 0;overflow:hidden}nav button{font-size:17px;min-height:46px}
+  section{position:fixed;z-index:1;right:0;bottom:0;width:calc(100vw - min(52vw,470px) - 14px);min-height:0;padding:0 max(12px,env(safe-area-inset-right,0px)) 1px 0}section p,[data-note=quibble]{display:none!important}
+  .slide{background:var(--paper);border:3px solid var(--ink);border-bottom:0;border-radius:12px 12px 0 0;padding:0 14px}
+  .row button{padding-inline:4px;font-size:16px;min-height:44px}.small{margin:6px 0}.small button{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
